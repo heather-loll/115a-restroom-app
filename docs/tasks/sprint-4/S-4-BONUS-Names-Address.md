@@ -1,0 +1,4 @@
+- This adds validation for the address field, and sets the name to the address of a restroom if it doesn't have a name, but does have an address.
+- The validation is done via geopy geotagging, and only triggers when an address is first added to a restroom
+- Adding an address in an edit to a restroom that already has one will not change the restroom (since we already validated it)
+- If geotagging fails (either from rate limit or no address existing), no address will be added but the route will return normally

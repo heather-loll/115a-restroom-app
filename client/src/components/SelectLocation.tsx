@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction } from 'react';
 import { useState, useEffect } from 'react';
 import { StyleSheet, View, Pressable, Text } from 'react-native';
-import { Crosshair } from 'lucide-react-native';
+import { Crosshair, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getNearestAddress } from '../utils/location';
 
@@ -18,6 +18,7 @@ export default function SelectLocation({ setAddRestroomSheetOpen }: SelectLocati
   const [currentMapLocation] = useCurrentMapLocationStore();
 
   const [currentDisplayedAddress, setCurrentDisplayedAddress] = useState<string | null>(null);
+  const [closeButtonVisible, setCloseButtonVisible] = useState(true);
 
   useEffect(() => {
     (async () => {
@@ -38,12 +39,16 @@ export default function SelectLocation({ setAddRestroomSheetOpen }: SelectLocati
   }, [currentMapLocation]);
 
   const next = () => {
+    setCloseButtonVisible(false)
     setAddRestroomSheetOpen(true);
 
     // Delay to prevent layout shift when adding back bottom nav
     setTimeout(() => {
       setSelectingLocation(false);
     }, 300);
+  };
+    const close = () => {
+        setSelectingLocation(false);
   };
 
   return (
@@ -61,9 +66,13 @@ export default function SelectLocation({ setAddRestroomSheetOpen }: SelectLocati
       <Pressable
         onPress={next}
         style={styles.confirmLocationButton}
-        android_ripple={{ color: '#ffffff33', foreground: true }}>
+        android_ripple={{ color: '#0a0a0a33', foreground: true }}>
         <Text style={styles.confirmLocationText}>Confirm Location</Text>
       </Pressable>
+      {closeButtonVisible && <Pressable style={styles.closeButton}
+        onPress={() => close()}>
+        <X size={24} color="#85858B"/>
+      </Pressable>}
     </>
   );
 }
@@ -133,5 +142,19 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: undefined,
+  },
+    closeButton: {
+    position: 'absolute',
+    right: 12,
+    top: 64,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#F2F2F7',
+    alignItems: 'center',
+    justifyContent: 'center',
+    //ios and android layering, didn't fix my issue but it adds a neat shadow
+    zIndex: 2,
+    elevation: 2,
   },
 });

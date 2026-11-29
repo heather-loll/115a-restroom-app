@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction } from 'react';
 import { View, StyleSheet, Text, Pressable } from 'react-native';
 import { Germ, ThumbsUp, MopSparkles } from 'lucide-react-native';
-import * as Haptics from 'expo-haptics';
+import { hapticSelection } from '../../utils/haptics';
 
 const BORDER = 2;
 
@@ -40,7 +40,8 @@ export default function CleanlinessRanking({
             key={id}
             onPress={() => {
               setSelected(selected === id ? 0 : id);
-              Haptics.selectionAsync();
+              hapticSelection();
+
               callback();
             }}
             // android_ripple={{ color: !selected ? '#ffffff50' : '#0099331a', foreground: true }}
