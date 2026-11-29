@@ -33,16 +33,16 @@ export default function BottomNav(props: {
           <Pressable
             style={[styles.settings, styles.bottomNavButton]}
             android_ripple={{ color: '#ffffff33', foreground: true }}
-            accessibilityRole="button"
-            accessibilityLabel="Open settings"
+            role="button"
+            aria-label="Open settings"
             onPress={() => settingsSheetRef.current?.snapToIndex(1)}>
             <Settings color="#fff" size={24} />
           </Pressable>
           <Pressable
             style={[styles.filter, styles.bottomNavButton]}
             android_ripple={{ color: '#ffffff33', foreground: true }}
-            accessibilityRole="button"
-            accessibilityLabel="Open filter options"
+            role="button"
+            aria-label="Open filter options"
             onPress={() => {
               setFilterSheetOpen(true);
             }}>
@@ -51,7 +51,10 @@ export default function BottomNav(props: {
           {
             amenityFilterCount() > 0 &&
             <View style={styles.notifIcon}>
-              <Text style={styles.notifIconText}>{amenityFilterCount()}</Text>
+              <Text 
+              style={styles.notifIconText} 
+              aria-label='active filter count'>
+                {amenityFilterCount()}</Text>
             </View>
           }
           <Pressable
