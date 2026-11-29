@@ -7,6 +7,7 @@ input, while these functions search, create, update, and rate restroom documents
 import datetime
 import time
 from math import asin, cos, radians, sin, sqrt
+from statistics import pstdev
 from uuid import uuid4
 
 from flask import current_app
@@ -351,11 +352,52 @@ def edit_restroom(restroomId, name, amenities, floor=None, directions=None):
     return document_to_restroom(document)
 
 
+def confirmed_on_five_days(reports):
+    # select the five latest dates that have reports for this condition.
+    # a false report on any selected date prevents confirmation.
+    latest_dates = sorted(
+        {report["timestamp"].date() for report in reports}, reverse=True
+    )[:5]
+    if len(latest_dates) < 5:
+        return False
+
+    return all(
+        report["status"] is True
+        for report in reports
+        if report["timestamp"].date() in latest_dates
+    )
+
+
+def calculate_busy_status(reports, current_time):
+    # use only recent reports and count each minute of the day once per group.
+    # report times follow the existing server-local timestamp behavior.
+    cutoff = current_time - datetime.timedelta(days=14)
+    true_minutes = set()
+    false_minutes = set()
+    for report in reports:
+        report_time = report["timestamp"]
+        if not cutoff <= report_time <= current_time:
+            continue
+        minute = report_time.hour * 60 + report_time.minute
+        if report["status"]:
+            true_minutes.add(minute)
+        else:
+            false_minutes.add(minute)
+
+    # an empty group has no standard deviation to compare. retain the existing
+    # boolean response and use the value of the group that has reports.
+    if not true_minutes:
+        return False
+    if not false_minutes:
+        return True
+
+    # population standard deviation is zero for a single unique minute.
+    # equal deviations give false, true must be greater than false.
+    return pstdev(true_minutes) > pstdev(false_minutes)
+
+
 def add_restroom_report(restroom_id, reports_val):
-    # use the latest five reports for each condition. a condition becomes true
-    # only when all five reports confirm it, preventing one report from changing
-    # shared restroom information immediately.
-    # TODO: Actually implement busy once we're settled on what we want with that.
+    # use report dates and times to update the shared restroom statuses.
     # find relevant restroom document to update the report score from.
     restroom_collection = get_restrooms_collection()
     # make sure the restroom has a reports field, and that it links to a reports object.
@@ -390,24 +432,15 @@ def add_restroom_report(restroom_id, reports_val):
         query["$push"]["nonexistent"] = {"status": nonexistent, "timestamp": timestamp}
     reports_collection.update_one({"_id": reports_id}, query)
 
-    # get only the last 5 reports for each (used) list in a reports object.
-    lastFiveReports = reports_collection.find_one(
-        {"_id": reports_id},
-        {
-            "busy": {"$slice": -5},
-            "broken": {"$slice": -5},
-            "nonexistent": {"$slice": -5},
-        },
-    )
-    is_busy = len(lastFiveReports["busy"]) == 5 and all(
-        report["status"] == True for report in lastFiveReports["busy"]
-    )
-    is_broken = len(lastFiveReports["broken"]) == 5 and all(
-        report["status"] == True for report in lastFiveReports["broken"]
-    )
-    is_nonexistent = len(lastFiveReports["nonexistent"]) == 5 and all(
-        report["status"] == True for report in lastFiveReports["nonexistent"]
-    )
+    # read the full histories: the last five individual reports may not cover
+    # five dates, and busy status needs all reports within the last 14 days.
+    report_history = reports_collection.find_one({"_id": reports_id})
+    if report_history is None:
+        raise MongoDatabaseError("Report object with no linked reports")
+
+    is_busy = calculate_busy_status(report_history["busy"], timestamp)
+    is_broken = confirmed_on_five_days(report_history["broken"])
+    is_nonexistent = confirmed_on_five_days(report_history["nonexistent"])
 
     # store the current shared summary separately from the individual reports.
     document = restroom_collection.find_one_and_update(
