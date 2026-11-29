@@ -86,8 +86,8 @@ for feature in main_json["features"]:
         feature["properties"].get("name"),
         feature["geometry"]["coordinates"][1],
         feature["geometry"]["coordinates"][0],
-        address,
         amenities,
+        address,
     )
     # use the OSM numeric ID and an "osm-" prefix for imported restroom IDs.
     id = feature["id"].split("/")[1]
