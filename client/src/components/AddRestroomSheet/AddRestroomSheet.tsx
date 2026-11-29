@@ -155,6 +155,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   heading: {
+    color: 'black',
     fontWeight: 800,
     fontSize: 26,
     alignSelf: 'flex-start',
