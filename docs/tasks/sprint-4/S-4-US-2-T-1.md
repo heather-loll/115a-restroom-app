@@ -19,7 +19,7 @@ Serves US 4.2 by using report dates and times to update a restroom's busy, broke
 - For `broken` and `nonexistent`, use the five most recent days with reports for that condition. Set the status to `true` only when there are five different days and every report on those days is `true`. A `true` nonexistent status deletes the restroom. Rating and amend activity continue to add a `false` nonexistent report.
 - For `busy`, use reports from the past 14 days. Make separate sets of unique minutes of the day for `true` and `false` reports. Set `busy` to `true` when the population standard deviation of the `true` minutes is greater than that of the `false` minutes.
 - To keep the existing boolean response, set `busy` to `false` when the deviations are equal or when either group has fewer than two unique minutes. The cutoff is checked when a report is submitted.
-- Use UTC consistently for report dates and times, including when reading existing timestamps.
+- Use the existing report timestamps to calculate report dates and times.
 - `GET /api/restrooms/nearby` and `GET /api/restrooms/nearest` keep their existing response shape. The `reports` object may be absent before the first report. When present, its three status fields are booleans.
 - Tests in `server/tests/test_reports.py` use isolated data and a controlled clock. Update existing report tests for the new rules.
 
