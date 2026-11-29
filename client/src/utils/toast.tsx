@@ -13,6 +13,12 @@ export const infoToast = (text: string) => {
   });
 };
 
+export const successToast = (text: string) => {
+  toast.success(text, {
+    duration: 4000,
+  });
+};
+
 export const undoToast = (text: string, undoCallback: () => void) => {
   const id = toast.success(text, {
     duration: 4000,

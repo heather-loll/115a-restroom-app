@@ -71,3 +71,15 @@ export const API_rateRestroom = async (
 
   return true;
 };
+
+export const API_reportRestroom = async (
+  restroomId: string,
+  report: 'broken' | 'busy' | 'nonexistent',
+  value: boolean,
+): Promise<boolean> => {
+  const [, error] = await post(`/restrooms/${restroomId}/report`, {
+    [report]: value,
+  });
+
+  return !!error;
+};

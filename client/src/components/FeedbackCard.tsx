@@ -1,20 +1,54 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { API_reportRestroom } from '../utils/api';
+import { successToast, errorToast } from '../utils/toast';
+
+import { useMMKVBoolean } from '../utils/cache';
 
 interface FeedbackCardProps {
-  question: string;
-  yesCallback: () => void;
-  noCallback: () => void;
+  restroomId: string;
+  report: 'busy' | 'broken' | 'nonexistent';
 }
 
-export default function FeedbackCard({ question, yesCallback, noCallback }: FeedbackCardProps) {
+export default function FeedbackCard({ restroomId, report }: FeedbackCardProps) {
+  const [storageState, setStorageState] = useMMKVBoolean(`restroom.${restroomId}.report.${report}`);
+
+  const submit = async (value: boolean) => {
+    setStorageState(value);
+
+    const res = await API_reportRestroom(restroomId, report, value);
+
+    if (res) {
+      successToast('Thanks for your feedback!');
+    } else {
+      errorToast('There was an error with processing your response.');
+      setStorageState(undefined);
+    }
+  };
+
   return (
     <View style={styles.container}>
-      <Text style={styles.questionText}>{question}</Text>
-      <View style={styles.answerBox}>
-        <Pressable>
+      <Text style={styles.questionText}>
+        {
+          {
+            busy: 'Is this restroom currently busy?',
+            broken: 'Does this restroom have broken equipment?',
+            nonexistent: 'Does this restroom exist?',
+          }[report]
+        }
+      </Text>
+      <View style={[styles.answerBox, storageState !== undefined ? styles.disabled : []]}>
+        <Pressable
+          disabled={storageState !== undefined}
+          onPress={() => {
+            submit(true);
+          }}>
           <Text style={styles.answerText}>Yes</Text>
         </Pressable>
-        <Pressable>
+        <Pressable
+          disabled={storageState !== undefined}
+          onPress={() => {
+            submit(false);
+          }}>
           <Text style={styles.answerText}>No</Text>
         </Pressable>
       </View>
@@ -38,5 +72,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 700,
     color: '#009966',
+  },
+  disabled: {
+    opacity: 0.5,
   },
 });

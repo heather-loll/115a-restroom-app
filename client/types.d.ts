@@ -8,6 +8,11 @@ interface Restroom extends Point {
   name: string | null;
   address?: string;
   amenities: AmenitiesList;
+  reports?: {
+    busy: boolean;
+    broken: boolean;
+    nonexistent: boolean;
+  };
 }
 
 type AmenitiesList = {
