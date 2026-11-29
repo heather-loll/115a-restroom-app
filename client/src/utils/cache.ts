@@ -19,7 +19,7 @@ export const restroomsCache = {
     }
   },
   set(value: Restroom[]) {
-    const cacheEnabled = global.getBoolean('settings.cacheEnabled');
+    const cacheEnabled = isExpoGo ? undefined : global.getBoolean('settings.cacheEnabled');
     if (cacheEnabled === false) return;
 
     cache?.set('all', JSON.stringify(value));
@@ -27,5 +27,6 @@ export const restroomsCache = {
 };
 
 export const hapticsDisabled = () => {
-  return global.getBoolean('settings.hapticsEnabled') === false;
+  const hapticsEnabled = isExpoGo ? undefined : global.getBoolean('settings.hapticsEnabled');
+  return hapticsEnabled === false;
 };
