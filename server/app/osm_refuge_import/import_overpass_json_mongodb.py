@@ -11,6 +11,26 @@ from pymongo import MongoClient
 from app.mongodb import build_restroom_document
 
 
+#FYI: this is a claude snippet because reading the docs takes a while and we are LATE
+def short_address(loc, include_postcode=True):
+    if loc is None:
+        return None
+
+    a = loc.raw.get("address", {})
+
+    locality = (a.get("city") or a.get("town") or a.get("village") or a.get("hamlet") or a.get("suburb") or a.get("municipality"))
+
+    street = a.get("road") or a.get("pedestrian") or a.get("footway")
+    if street and a.get("house_number"):
+        street = f"{a['house_number']} {street}"
+
+    parts = [street, locality]
+    if include_postcode:
+        parts.append(a.get("postcode"))
+
+    short = ", ".join(p for p in parts if p)
+    return short or loc.address
+
 def amenities_from_osm(properties):
     # convert OSM tags to the shared API amenity names. cleanliness and
     # singleOccupancy do not have equivalent OSM tags, so the importer omits them.
@@ -79,7 +99,7 @@ for feature in main_json["features"]:
         location = geolocator.reverse((feature["geometry"]["coordinates"][1], feature["geometry"]["coordinates"][0]),
                                  exactly_one=True, zoom=18, language="en")
         if location:
-            address = location.address
+            address = short_address(location)
 
     osm_type = feature.get("type", "unknown")
     document = build_restroom_document(
@@ -88,6 +108,7 @@ for feature in main_json["features"]:
         feature["geometry"]["coordinates"][0],
         amenities,
         address,
+        validate_address=False,
     )
     # use the OSM numeric ID and an "osm-" prefix for imported restroom IDs.
     id = feature["id"].split("/")[1]

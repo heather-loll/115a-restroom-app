@@ -220,6 +220,7 @@ def build_restroom_document(
     address=None,
     floor=None,
     directions=None,
+    validate_address=True,
 ):
     # create one MongoDB document from already validated frontend data.
     document = {
@@ -235,9 +236,11 @@ def build_restroom_document(
         "source": "user",
     }
 
-    if address is not None:
+    if address is not None and validate_address:
         if valid_address(address, latitude, longitude):
             document["address"] = address
+    if address is not None and not validate_address:
+        document["address"] = address
     if amenities:
         document["amenities"] = amenities
     # these optional details help users locate a restroom inside a large building.
