@@ -145,113 +145,106 @@ export default function RestroomInfoSheet({ restroom, setActiveRestroom }: Restr
         <Pressable style={styles.closeButton} onPress={() => setActiveRestroom(null)}>
           <X size={24} color="#85858B" />
         </Pressable>
-        <Text style={styles.sheetHeader}>{localData?.name}</Text>
-        <Text style={styles.sheetAddress}>{localData?.address}</Text>
 
-        <View style={styles.sheetSubHeaderContainer}>
-          <Text style={styles.sheetSubHeader}>Bathroom Rating</Text>
-          <Pressable
-            style={styles.subHeadingButton}
-            onPress={() => {
-              setCleanlinessEditorOpen(!cleanlinessEditorOpen);
-            }}>
-            {cleanlinessEditorOpen ? (
+        {localData && (
+          <>
+            <Text style={styles.sheetHeader}>{localData.name}</Text>
+            <Text style={styles.sheetAddress}>{localData.address}</Text>
+
+            <View style={styles.sheetSubHeaderContainer}>
+              <Text style={styles.sheetSubHeader}>Bathroom Rating</Text>
+              <Pressable
+                style={styles.subHeadingButton}
+                onPress={() => {
+                  setCleanlinessEditorOpen(!cleanlinessEditorOpen);
+                }}>
+                {cleanlinessEditorOpen ? (
+                  <>
+                    <Text style={styles.subHeadingButtonText}>Cancel Rating</Text>
+                    <X size={18} color="#009966" />
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.subHeadingButtonText}>Leave A Rating!</Text>
+                    <ChevronRight size={18} color="#009966" />
+                  </>
+                )}
+              </Pressable>
+            </View>
+
+            {!cleanlinessEditorOpen ? (
               <>
-                <Text style={styles.subHeadingButtonText}>Cancel Rating</Text>
-                <X size={18} color="#009966" />
+                <Text style={styles.sheetHeaderDescription}>
+                  {cleanlinessMessage(localData.amenities?.cleanliness ?? 0)}
+                </Text>
+                <RestroomRating rating={localData.amenities?.cleanliness ?? 0} />
               </>
             ) : (
-              <>
-                <Text style={styles.subHeadingButtonText}>Leave A Rating!</Text>
-                <ChevronRight size={18} color="#009966" />
-              </>
+              <CleanlinessRanking
+                state={[cleanScore, setCleanScore]}
+                callback={() => {
+                  if (!localData) return;
+                  setCleanlinessEditorOpen(false);
+                  const timeout = setTimeout(async () => {
+                    const res = await API_rateRestroom(localData.restroomId, cleanScore);
+                    if (!res) {
+                      toast.error('Unable to send restroom rating due to a network error');
+                    }
+                  }, 4500);
+                  setCleanScore(0);
+                  undoToast('Rating Submitted!', () => {
+                    clearTimeout(timeout);
+                  });
+                }}
+              />
             )}
-          </Pressable>
-        </View>
 
-        {!cleanlinessEditorOpen ? (
-          <>
-            <Text style={styles.sheetHeaderDescription}>
-              {cleanlinessMessage(localData?.amenities?.cleanliness ?? 0)}
-            </Text>
-            <RestroomRating rating={localData?.amenities?.cleanliness ?? 0} />
+            <Text style={styles.sheetSubHeader}>Amenities</Text>
+            <View style={styles.amenityContainer}>
+              {Object.keys(localData.amenities ?? {}).length === 0 && (
+                <Text>This restroom has no amenities on record.</Text>
+              )}
+              <AmenityItem
+                shown={localData.amenities?.paymentRequired === true}
+                label="Customers Only"
+                icon={LockKeyhole}
+              />
+              <AmenityItem
+                shown={localData.amenities?.accessible === true}
+                label="Accessible"
+                icon={Accessibility}
+              />
+              <AmenityItem
+                shown={localData.amenities?.singleOccupancy === true}
+                label="Single Occupancy"
+                icon={DoorClosed}
+              />
+              <AmenityItem
+                shown={localData.amenities?.unisex === true}
+                label="Gender Neutral"
+                icon={Transgender}
+              />
+              <AmenityItem
+                shown={localData.amenities?.menstrualProductsAvailible === true}
+                label="Menstrual Products"
+                icon={Droplets}
+              />
+              <AmenityItem
+                shown={localData.amenities?.babyChangingStation === true}
+                label="Changing Station"
+                icon={Baby}
+              />
+            </View>
+            <Text style={styles.sheetSubHeader}>Tell us more!</Text>
+            <View>
+              <FeedbackCard restroomId={localData.restroomId} report="nonexistent" />
+
+              <FeedbackCard restroomId={localData.restroomId} report="busy" />
+
+              <FeedbackCard restroomId={localData.restroomId} report="broken" />
+            </View>
           </>
-        ) : (
-          <CleanlinessRanking
-            state={[cleanScore, setCleanScore]}
-            callback={() => {
-              if (!localData) return;
-              setCleanlinessEditorOpen(false);
-              const timeout = setTimeout(async () => {
-                const res = await API_rateRestroom(localData.restroomId, cleanScore);
-                if (!res) {
-                  toast.error('Unable to send restroom rating due to a network error');
-                }
-              }, 4500);
-              setCleanScore(0);
-              undoToast('Rating Submitted!', () => {
-                clearTimeout(timeout);
-              });
-            }}
-          />
         )}
-
-        <Text style={styles.sheetSubHeader}>Amenities</Text>
-        <View style={styles.amenityContainer}>
-          {Object.keys(localData?.amenities ?? {}).length === 0 && (
-            <Text>This restroom has no amenities on record.</Text>
-          )}
-          <AmenityItem
-            shown={localData?.amenities?.paymentRequired === true}
-            label="Customers Only"
-            icon={LockKeyhole}
-          />
-          <AmenityItem
-            shown={localData?.amenities?.accessible === true}
-            label="Accessible"
-            icon={Accessibility}
-          />
-          <AmenityItem
-            shown={localData?.amenities?.singleOccupancy === true}
-            label="Single Occupancy"
-            icon={DoorClosed}
-          />
-          <AmenityItem
-            shown={localData?.amenities?.unisex === true}
-            label="Gender Neutral"
-            icon={Transgender}
-          />
-          <AmenityItem
-            shown={localData?.amenities?.menstrualProductsAvailible === true}
-            label="Menstrual Products"
-            icon={Droplets}
-          />
-          <AmenityItem
-            shown={localData?.amenities?.babyChangingStation === true}
-            label="Changing Station"
-            icon={Baby}
-          />
-        </View>
-        <Text style={styles.sheetSubHeader}>Tell us more!</Text>
-        <View>
-          <FeedbackCard
-            question="Does this restroom exist?"
-            yesCallback={() => {}}
-            noCallback={() => {}}
-          />
-
-          <FeedbackCard
-            question="Is this restroom currently busy?"
-            yesCallback={() => {}}
-            noCallback={() => {}}
-          />
-
-          <FeedbackCard
-            question="Does this restroom have broken equipment?"
-            yesCallback={() => {}}
-            noCallback={() => {}}
-          />
-        </View>
       </BottomSheetView>
     </BottomSheet>
   );
