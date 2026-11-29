@@ -25,10 +25,12 @@ Serves US 4.2 by using report dates and times to update a restroom's busy, broke
 
 ## Requirements
 
-- Use the existing report collection and Python standard library. Do not add runtime dependencies.
+- Use the existing report collection and Python standard library.
+- Do not add runtime dependencies.
 - Keep the existing report endpoint, rate limits, and frontend response fields compatible.
 - Do not change the calculation of cleanliness ratings.
-- Keep existing backend tests passing and add at least one test for every acceptance criterion.
+- Keep existing backend tests passing.
+- Add at least one test for every acceptance criterion.
 
 ## Acceptance criteria
 
