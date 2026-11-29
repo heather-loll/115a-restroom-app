@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react-native';
 import AddRestroomSheet from './AddRestroomSheet';
+// import * as api from '@/utils/api';
 
 describe('General rendering', () => {
   test('renders add restroom sheet', async () => {
@@ -80,4 +81,21 @@ describe('Amenity options', () => {
   });
 });
 
-describe('Submit button', () => {});
+describe('Submit button', () => {
+  //   test('submitting sends the restroom and closes the sheet', async () => {
+  //     const closeSheet = jest.fn();
+  //     await render(<AddRestroomSheet setAddRestroomSheetOpen={closeSheet} />);
+  //
+  //     await fireEvent.press(screen.getByLabelText('Pristine cleanliness'));
+  //     await fireEvent.press(screen.getByText('Submit'));
+  //
+  //     expect(api.API_submitRestroom).toHaveBeenCalledWith(
+  //       expect.any(Number),
+  //       expect.any(Number),
+  //       expect.any(String),
+  //       3,
+  //       expect.objectContaining({ accessible: false }),
+  //     );
+  //     expect(closeSheet).toHaveBeenCalledWith(false);
+  //   });
+});
