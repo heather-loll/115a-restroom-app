@@ -18,6 +18,9 @@ export default function ToggleCard({ id, label, icon, updateAmenities }: ToggleC
   return (
     <Pressable
       style={[styles.card, checked ? styles.cardChecked : {}]}
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={`${label} amenity`}
       // android_ripple={{ color: !checked ? '#ffffff50' : '#0099331a', foreground: true }}
       onPress={() => {
         updateAmenities(id, !checked);

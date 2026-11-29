@@ -1,6 +1,10 @@
 import { useRef, useState, Dispatch, SetStateAction, useCallback } from 'react';
 import { StyleSheet, View, Text, Pressable } from 'react-native';
-import BottomSheet, { BottomSheetHandle, BottomSheetHandleProps, BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import BottomSheet, {
+  BottomSheetHandle,
+  BottomSheetHandleProps,
+  BottomSheetScrollView,
+} from '@gorhom/bottom-sheet';
 import { haptic } from '../../utils/haptics';
 import { Pencil, X } from 'lucide-react-native';
 
@@ -55,21 +59,23 @@ export default function AddRestroomSheet({ setAddRestroomSheetOpen }: AddRestroo
   };
 
   const close = () => {
-      filterSheetRef.current?.close();
-    }
-  
-    const renderHandle = useCallback(
-      (BottomSheetHandleProp: BottomSheetHandleProps) => (
-        <View>
-          <BottomSheetHandle {...BottomSheetHandleProp} />
-          <Pressable style={styles.closeButton}
-            onPress={() => close()}>
-            <X size={24} color="#85858B"/>
-          </Pressable>
-        </View>
-      ),
-      []
-    );
+    filterSheetRef.current?.close();
+  };
+
+  const renderHandle = useCallback(
+    (BottomSheetHandleProp: BottomSheetHandleProps) => (
+      <View>
+        <BottomSheetHandle {...BottomSheetHandleProp} />
+        <Pressable
+          accessibilityLabel="close add restroom sheet"
+          style={styles.closeButton}
+          onPress={() => close()}>
+          <X size={24} color="#85858B" />
+        </Pressable>
+      </View>
+    ),
+    [],
+  );
 
   return (
     <BottomSheet
@@ -129,7 +135,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 24,
   },
-    closeButton: {
+  closeButton: {
     position: 'absolute',
     right: 12,
     top: 12,
