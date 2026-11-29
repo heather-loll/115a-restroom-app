@@ -1,6 +1,6 @@
 import BottomSheet from '@gorhom/bottom-sheet';
 import { ListFilter, Plus, Settings } from 'lucide-react-native';
-import { Dispatch, SetStateAction, useRef, useState } from 'react';
+import { Children, Dispatch, SetStateAction, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSelectingLocationToCreateStore } from '../utils/stores';
 import AddRestroomSheet from './AddRestroomSheet/AddRestroomSheet';
@@ -20,6 +20,12 @@ export default function BottomNav(props: {
 
   const [selectingLocation, setSelectingLocation] = useSelectingLocationToCreateStore();
 
+  //const [filterCountVisible, setFilterCountVisible] = useState(false);
+
+  const amenityFilterCount = () => {
+    return Object.values(props.amenitiesApplied).filter(amenity => amenity === true).length;
+  };
+
   return (
     <>
       {!selectingLocation && (
@@ -27,21 +33,28 @@ export default function BottomNav(props: {
           <Pressable
             style={[styles.settings, styles.bottomNavButton]}
             android_ripple={{ color: '#ffffff33', foreground: true }}
-            accessibilityRole="button"
-            accessibilityLabel="Open settings"
+            role="button"
+            aria-label="Open settings"
             onPress={() => settingsSheetRef.current?.snapToIndex(1)}>
             <Settings color="#fff" size={24} />
           </Pressable>
           <Pressable
             style={[styles.filter, styles.bottomNavButton]}
             android_ripple={{ color: '#ffffff33', foreground: true }}
-            accessibilityRole="button"
-            accessibilityLabel="Open filter options"
+            role="button"
+            aria-label="Open filter options"
             onPress={() => {
               setFilterSheetOpen(true);
             }}>
             <ListFilter color="#fff" size={20} />
           </Pressable>
+          {amenityFilterCount() > 0 && (
+            <View style={styles.notifIcon}>
+              <Text style={styles.notifIconText} aria-label="active filter count">
+                {amenityFilterCount()}
+              </Text>
+            </View>
+          )}
           <Pressable
             style={[styles.add, styles.bottomNavButton]}
             android_ripple={{ color: '#ffffff33', foreground: true }}
@@ -121,5 +134,21 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingInline: 24,
     paddingBottom: 36,
+  },
+  notifIcon: {
+    position: 'absolute',
+    bottom: 36,
+    left: 124,
+    height: 20,
+    width: 20,
+    backgroundColor: '#ffffff',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  notifIconText: {
+    textAlign: 'center',
+    fontSize: 14,
+    color: 'black',
+    fontWeight: 600,
   },
 });
