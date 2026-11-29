@@ -192,15 +192,22 @@ ratings exist, and omit it when there are no votes yet.
 existing restroom. Replace `<restroomId>` with the ID returned by a nearby or
 nearest restroom request. The JSON body must contain a non-empty `reports` object
 with one or more of `broken`, `busy`, or `nonexistent`. Each value must be `true`
-or `false`.
+or `false`. The backend saves reports separately and returns the updated restroom with HTTP
+status `201`. The `reports` object may be absent until a restroom receives its
+first report.
 
-The backend saves reports separately and returns the updated restroom with HTTP
-status `201`. A restroom's `reports.broken`, `reports.busy`, or
-`reports.nonexistent` value becomes `true` only after its five most recent reports
-for that condition are all `true`. This helps prevent one report from immediately
-changing what every user sees. When `nonexistent` is confirmed, the backend removes
-that restroom from the database and returns HTTP status `200` with its `restroomId`.
-An unknown restroom ID returns HTTP status `409`.
+For `broken` and `nonexistent`, the backend checks the five most recent days with
+reports for that condition. The status becomes `true` only when there are reports
+on five different days and all reports on those days are `true`. When
+`nonexistent` is confirmed, the backend removes the restroom and returns HTTP
+status `200` with its `restroomId`. An unknown restroom ID returns HTTP status
+`409`.
+
+For `busy`, the backend uses reports from the past 14 days. When both `true` and
+`false` reports exist, it compares how spread out their unique report times are
+using population standard deviation. If only one group has reports, it uses that
+group's value. Equal deviations or no recent busy reports give `false`. This is an
+estimate based on submitted reports, not a live occupancy measurement. Statuses are recalculated when a report is submitted, so they do not automatically update when reports become older than 14 days.
 
 ### Stop the Backend
 
