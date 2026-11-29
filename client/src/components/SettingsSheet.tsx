@@ -28,7 +28,11 @@ function Setting({
         {subtext && <Text style={styles.settingSubtext}>{subtext}</Text>}
       </View>
       <View>
-        <Switch value={switched} onValueChange={switchAction} trackColor={{ true: '#009966' }} />
+        <Switch
+          value={switched ?? true}
+          onValueChange={switchAction}
+          trackColor={{ true: '#009966' }}
+        />
       </View>
     </View>
   );
@@ -53,10 +57,10 @@ export default function SettingsSheet({
             }
           }}
         />
-        <Setting
+        {/*<Setting
           text="Remember Filter Preferences"
           mmkvState={useMMKVBoolean('settings.rememberFilterPreference')}
-        />
+        />*/}
         <Setting text="Haptic Feedback" mmkvState={useMMKVBoolean('settings.hapticsEnabled')} />
         <Text style={styles.creditsHeader}>App Development Team</Text>
         <Text style={styles.creditsNames}>

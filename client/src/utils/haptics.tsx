@@ -1,14 +1,13 @@
 import * as Haptics from 'expo-haptics';
-import { useMMKVBoolean } from './cache';
+import { Alert } from 'react-native';
+import { hapticsDisabled } from './cache';
 
 export const haptic = () => {
-  const [hapticsEnabled] = useMMKVBoolean('settings.hapticsEnabled');
-  if (hapticsEnabled === false) return;
+  if (hapticsDisabled()) return;
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 };
 
 export const hapticSelection = () => {
-  const [hapticsEnabled] = useMMKVBoolean('settings.hapticsEnabled');
-  if (hapticsEnabled === false) return;
+  if (hapticsDisabled()) return;
   Haptics.selectionAsync();
 };

@@ -4,6 +4,7 @@ const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreCl
 
 const mmkv = isExpoGo ? null : require('react-native-mmkv');
 const cache = mmkv?.createMMKV({ id: 'restrooms_cache' });
+const global = mmkv?.createMMKV();
 
 export const useMMKVBoolean: (key: string) => [boolean | undefined, (v: any) => void] = mmkv
   ? mmkv.useMMKVBoolean
@@ -18,6 +19,13 @@ export const restroomsCache = {
     }
   },
   set(value: Restroom[]) {
+    const cacheEnabled = global.getBoolean('settings.cacheEnabled');
+    if (cacheEnabled === false) return;
+
     cache?.set('all', JSON.stringify(value));
   },
+};
+
+export const hapticsDisabled = () => {
+  return global.getBoolean('settings.hapticsEnabled') === false;
 };
