@@ -1,5 +1,5 @@
 """
-Tests date-based restroom report statuses using an in-memory database.
+Tests restroom report statuses based on dates and times using an in-memory database.
 Run with: python -m unittest discover -s tests in the virtual environment.
 """
 
