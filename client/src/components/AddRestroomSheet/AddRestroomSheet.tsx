@@ -1,12 +1,21 @@
-import { useRef, useState, Dispatch, SetStateAction, useCallback } from 'react';
-import { StyleSheet, View, Text, Pressable } from 'react-native';
+import {
+  useRef,
+  useEffect,
+  useState,
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  ComponentRef,
+} from 'react';
+import { StyleSheet, View, Text, TextInput, Pressable } from 'react-native';
 import BottomSheet, {
   BottomSheetHandle,
   BottomSheetHandleProps,
   BottomSheetScrollView,
 } from '@gorhom/bottom-sheet';
-import { haptic } from '../../utils/haptics';
+import { haptic, hapticDecline } from '../../utils/haptics';
 import { Pencil, X } from 'lucide-react-native';
+import { errorToast } from '@/utils/toast';
 
 import { useCurrentMapLocationStore } from '../../utils/stores';
 import { getNearestAddress } from '../../utils/location';
@@ -22,8 +31,10 @@ interface AddRestroomSheetProps {
 }
 export default function AddRestroomSheet({ setAddRestroomSheetOpen }: AddRestroomSheetProps) {
   const filterSheetRef = useRef<BottomSheet>(null);
+  const nameInputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const [currentMapLocation] = useCurrentMapLocationStore();
+  const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [cleanliness, setCleanliness] = useState<0 | 1 | 2 | 3>(0);
   const [amenities, setAmenities] = useState({
@@ -35,13 +46,23 @@ export default function AddRestroomSheet({ setAddRestroomSheetOpen }: AddRestroo
     babyChangingStation: false,
   });
 
-  getNearestAddress(currentMapLocation.longitude, currentMapLocation.latitude).then(a => {
-    setAddress(a ?? '');
-  });
+  useEffect(() => {
+    getNearestAddress(currentMapLocation.longitude, currentMapLocation.latitude).then(a => {
+      setAddress(a ?? '');
+    });
+  }, []);
 
   const submit = async () => {
+    if (name.length === 0) {
+      errorToast('Restroom must have a name');
+      hapticDecline();
+      return;
+    }
+
     haptic();
+
     await API_submitRestroom(
+      name,
       currentMapLocation.longitude,
       currentMapLocation.latitude,
       address,
@@ -90,8 +111,20 @@ export default function AddRestroomSheet({ setAddRestroomSheetOpen }: AddRestroo
       <BottomSheetScrollView style={styles.sheetContainer}>
         {/*<TextInput placeholder="Restroom Name" placeholderTextColor="gray" enterKeyHint='done' />*/}
         <View style={styles.headingContainer}>
-          <Text style={styles.heading}>Business Name</Text>
-          <Pressable>
+          <TextInput
+            style={styles.heading}
+            ref={nameInputRef}
+            onChangeText={setName}
+            placeholder="Restroom name"
+            enterKeyHint="done"
+            autoFocus={true}
+          />
+          <Pressable
+            style={styles.editNameIcon}
+            aria-label="edit restroom name"
+            onPress={() => {
+              nameInputRef.current?.focus();
+            }}>
             <Pencil size={14} color="gray" />
           </Pressable>
         </View>
@@ -124,6 +157,9 @@ const styles = StyleSheet.create({
   heading: {
     fontWeight: 800,
     fontSize: 26,
+    alignSelf: 'flex-start',
+    minWidth: 80,
+    maxWidth: '100%',
   },
   subheading: {
     fontSize: 20,
@@ -148,5 +184,9 @@ const styles = StyleSheet.create({
     //ios and android layering, didn't fix my issue but it adds a neat shadow
     zIndex: 2,
     elevation: 2,
+  },
+  editNameIcon: {
+    padding: 8,
+    marginLeft: -4,
   },
 });

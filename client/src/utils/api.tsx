@@ -36,6 +36,7 @@ export const API_getRestrooms = async (
 };
 
 export const API_submitRestroom = async (
+  name: string,
   longitude: number,
   latitude: number,
   address: string | undefined,
@@ -43,6 +44,7 @@ export const API_submitRestroom = async (
   amenities: AmenitiesList,
 ): Promise<Restroom | null> => {
   const [data, error] = await post<Restroom>('/restrooms', {
+    name,
     longitude,
     latitude,
     address,
