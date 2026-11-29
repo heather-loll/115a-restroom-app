@@ -7,6 +7,7 @@ import { getNearestAddress } from '../utils/location';
 
 import { useSelectingLocationToCreateStore, useCurrentMapLocationStore } from '../utils/stores';
 import { ProgressiveBlur } from './ProgressiveBlur';
+import Button from './Button';
 
 interface SelectLocationProps {
   setAddRestroomSheetOpen: Dispatch<SetStateAction<boolean>>;
@@ -39,7 +40,7 @@ export default function SelectLocation({ setAddRestroomSheetOpen }: SelectLocati
   }, [currentMapLocation]);
 
   const next = () => {
-    setCloseButtonVisible(false)
+    setCloseButtonVisible(false);
     setAddRestroomSheetOpen(true);
 
     // Delay to prevent layout shift when adding back bottom nav
@@ -47,8 +48,8 @@ export default function SelectLocation({ setAddRestroomSheetOpen }: SelectLocati
       setSelectingLocation(false);
     }, 300);
   };
-    const close = () => {
-        setSelectingLocation(false);
+  const close = () => {
+    setSelectingLocation(false);
   };
 
   return (
@@ -63,33 +64,67 @@ export default function SelectLocation({ setAddRestroomSheetOpen }: SelectLocati
       <View style={styles.crosshairsContainer}>
         <Crosshair size={28} color="white" />
       </View>
-      <Pressable
-        onPress={next}
-        style={styles.confirmLocationButton}
-        android_ripple={{ color: '#0a0a0a33', foreground: true }}>
-        <Text style={styles.confirmLocationText}>Confirm Location</Text>
-      </Pressable>
-      {closeButtonVisible && <Pressable style={styles.closeButton}
-        onPress={() => close()}>
-        <X size={24} color="#85858B"/>
-      </Pressable>}
+      <View style={styles.confirmLocationButtonContainer}>
+        <Pressable
+          style={[styles.cancelButton]}
+          android_ripple={{ color: '#ffffff33', foreground: true }}
+          accessibilityRole="button"
+          accessibilityLabel="Open settings"
+          onPress={close}
+          aria-label="cancel new restroom">
+          <X color="#fff" size={24} />
+        </Pressable>
+        <Pressable
+          onPress={next}
+          style={styles.confirmLocationButton}
+          android_ripple={{ color: '#0a0a0a33', foreground: true }}>
+          <Text style={styles.confirmLocationText}>Confirm Location</Text>
+        </Pressable>
+      </View>
+      {closeButtonVisible && (
+        <Pressable style={styles.closeButton} onPress={() => close()}>
+          <X size={24} color="#85858B" />
+        </Pressable>
+      )}
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  confirmLocationButton: {
+  confirmLocationButtonContainer: {
     position: 'absolute',
-    insetInline: 48,
+    insetInline: 39,
     insetBlockEnd: 30,
+    flexDirection: 'row',
+    gap: 12,
+  },
+  cancelButton: {
+    elevation: 8, // Shadows for Android
+    shadowColor: '#000', // Shadows for iOS
+    shadowOpacity: 0.3,
+    shadowOffset: { width: 0, height: 2 },
+    height: 52,
+    width: 52,
+    backgroundColor: 'gray',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    borderRadius: 999,
+  },
+  confirmLocationButton: {
+    flex: 1,
     backgroundColor: '#009966',
     borderRadius: 999,
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingBlock: 16,
+    height: 52,
     overflow: 'hidden',
+    elevation: 8, // Shadows for Android
+    shadowColor: '#000', // Shadows for iOS
+    shadowOpacity: 0.3,
+    shadowOffset: { width: 0, height: 2 },
   },
   confirmLocationText: {
     textAlign: 'start',
@@ -143,7 +178,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: undefined,
   },
-    closeButton: {
+  closeButton: {
     position: 'absolute',
     right: 12,
     top: 64,
