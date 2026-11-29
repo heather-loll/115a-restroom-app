@@ -1,19 +1,21 @@
 import { useState, useCallback } from 'react';
 import BottomSheet, { BottomSheetView, BottomSheetHandleProps, BottomSheetHandle } from '@gorhom/bottom-sheet';
 import { StyleSheet, View, Text, Switch, Pressable, Linking, Alert } from 'react-native';
-import { restroomsCache } from '../utils/cache';
+import { restroomsCache, useMMKVBoolean } from '../utils/cache';
 import { X } from 'lucide-react-native';
 
 function Setting({
   text,
   subtext,
-  onToggle,
+  mmkvState,
+  onToggle = () => {},
 }: {
   text: string;
   subtext?: string;
-  onToggle: (b: boolean) => void;
+  mmkvState: [boolean | undefined, (v: any) => void];
+  onToggle?: (b: boolean) => void;
 }) {
-  const [switched, setSwitched] = useState(true);
+  const [switched, setSwitched] = mmkvState;
 
   const switchAction = (value: boolean) => {
     setSwitched(value);
@@ -27,7 +29,11 @@ function Setting({
         {subtext && <Text style={styles.settingSubtext}>{subtext}</Text>}
       </View>
       <View>
-        <Switch value={switched} onValueChange={switchAction} trackColor={{ true: '#009966' }} />
+        <Switch
+          value={switched ?? true}
+          onValueChange={switchAction}
+          trackColor={{ true: '#009966' }}
+        />
       </View>
     </View>
   );
@@ -60,14 +66,18 @@ export default function SettingsSheet({
         <Setting
           text="Cache Restrooms Locally"
           subtext="Disabling this will clear the cache"
+          mmkvState={useMMKVBoolean('settings.cacheEnabled')}
           onToggle={value => {
             if (!value) {
               restroomsCache.set([]);
             }
           }}
         />
-        <Setting text="Remember Filter Preferences" onToggle={() => {}} />
-        <Setting text="Haptic Feedback" onToggle={() => {}} />
+        {/*<Setting
+          text="Remember Filter Preferences"
+          mmkvState={useMMKVBoolean('settings.rememberFilterPreference')}
+        />*/}
+        <Setting text="Haptic Feedback" mmkvState={useMMKVBoolean('settings.hapticsEnabled')} />
         <Text style={styles.creditsHeader}>App Development Team</Text>
         <Text style={styles.creditsNames}>
           Heather Hernandez, Callie Zwicker, Thalia Eischeid, Constance Arcos Escobar
