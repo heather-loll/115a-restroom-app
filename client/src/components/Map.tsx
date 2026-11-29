@@ -3,7 +3,7 @@ import { StyleSheet, Platform } from 'react-native';
 // import MapView from 'react-native-map-clustering';
 import MapView, { Marker, MapMarker } from 'react-native-maps';
 import type RNMapView from 'react-native-maps';
-import * as Haptics from 'expo-haptics';
+import { haptic } from '../utils/haptics';
 
 import { useCurrentMapLocationStore, useSelectingLocationToCreateStore } from '../utils/stores';
 import { amenityFilters } from './FilterSheet';
@@ -53,7 +53,7 @@ export default function Map({
     setActiveRestroom(activePin?.restroom ?? null);
 
     if (activePin?.restroom) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      haptic();
     }
 
     if (activePin?.restroom?.longitude === undefined) return;
