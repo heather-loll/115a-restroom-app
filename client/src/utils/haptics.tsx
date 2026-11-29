@@ -11,3 +11,8 @@ export const hapticSelection = () => {
   if (hapticsDisabled()) return;
   Haptics.selectionAsync();
 };
+
+export const hapticDecline = () => {
+  if (hapticsDisabled()) return;
+  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+};
