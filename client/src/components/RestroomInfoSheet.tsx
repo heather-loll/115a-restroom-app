@@ -140,13 +140,14 @@ export default function RestroomInfoSheet({ restroom, setActiveRestroom }: Restr
       snapPoints={[340, '93%']}
       enableDynamicSizing={false}
       enablePanDownToClose={true}
+      handleComponent={renderHandle}
       onClose={onEventualClose}
       animatedIndex={animatedIndex}
       index={-1}>
       <BottomSheetView style={styles.sheetContainer}>
-        <Pressable style={styles.closeButton} onPress={() => setActiveRestroom(null)}>
+        {/* <Pressable style={styles.closeButton} onPress={() => setActiveRestroom(null)}>
           <X size={24} color="#85858B" />
-        </Pressable>
+        </Pressable> */}
 
         {localData && (
           <>

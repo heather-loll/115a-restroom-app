@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
+import { useState, useCallback } from 'react';
+import BottomSheet, { BottomSheetView, BottomSheetHandleProps, BottomSheetHandle } from '@gorhom/bottom-sheet';
 import { StyleSheet, View, Text, Switch, Pressable, Linking, Alert } from 'react-native';
 import { restroomsCache } from '../utils/cache';
+import { X } from 'lucide-react-native';
 
 function Setting({
   text,
@@ -37,8 +38,23 @@ export default function SettingsSheet({
 }: {
   sheetRef: React.RefObject<BottomSheet | null>;
 }) {
+    const close = () => {
+    sheetRef.current?.close();
+  }
+    const renderHandle = useCallback(
+    (BottomSheetHandleProp: BottomSheetHandleProps) => (
+      <View>
+        <BottomSheetHandle {...BottomSheetHandleProp} />
+        <Pressable style={styles.closeButton}
+          onPress={() => close()}>
+          <X size={24} color="#85858B"/>
+        </Pressable>
+      </View>
+    ),
+    [],
+  );
   return (
-    <BottomSheet ref={sheetRef} snapPoints={['93%']} index={-1} enablePanDownToClose={true}>
+    <BottomSheet ref={sheetRef} snapPoints={['93%']} index={-1} enablePanDownToClose={true} handleComponent={renderHandle}>
       <BottomSheetView style={styles.sheetContainer}>
         <Text style={styles.sheetHeader}>Settings</Text>
         <Setting
@@ -126,5 +142,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
     textDecorationLine: 'underline',
+  },
+    closeButton: {
+    position: 'absolute',
+    right: 12,
+    top: 12,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#F2F2F7',
+    alignItems: 'center',
+    justifyContent: 'center',
+    //ios and android layering, didn't fix my issue but it adds a neat shadow
+    zIndex: 2,
+    elevation: 2,
   },
 });
