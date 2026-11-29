@@ -5,6 +5,7 @@ restrooms collection used during development.
 import os
 
 import geojson
+from geopy import Nominatim
 from pymongo import MongoClient
 
 from app.mongodb import build_restroom_document
@@ -61,13 +62,25 @@ def address_from_osm(properties):
 client = MongoClient(os.environ.get("MONGODB_URI", "mongodb://localhost:27017"))
 main_json = geojson.load(open("export.geojson"))
 
+nominatim_domain=os.environ.get("NOMINATIM_DOMAIN", None)
+
 # NOTE: Need to manually make a ToiletApp database and add a restrooms collection for this to work
 database = client.get_database("ToiletApp")
 restrooms = database.get_collection("restrooms")
+if nominatim_domain:
+    geolocator = Nominatim(user_agent=nominatim_domain, domain="localhost:8080", scheme="http", timeout=10)
+else :
+    geolocator = None
 
 for feature in main_json["features"]:
     amenities = amenities_from_osm(feature["properties"])
     address = address_from_osm(feature["properties"])
+    if address is None and nominatim_domain and geolocator:
+        location = geolocator.reverse((feature["geometry"]["coordinates"][1], feature["geometry"]["coordinates"][0]),
+                                 exactly_one=True, zoom=18, language="en")
+        if location:
+            address = location.address
+
     osm_type = feature.get("type", "unknown")
     document = build_restroom_document(
         feature["properties"].get("name"),
