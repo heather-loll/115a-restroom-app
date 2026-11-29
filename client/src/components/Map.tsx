@@ -109,6 +109,14 @@ export default function Map({
       appleLogoInsets={{ top: -100, left: -100, right: 0, bottom: activePin ? -MAP_PADDING : 0 }}
       legalLabelInsets={{ top: -100, left: -100, right: 0, bottom: activePin ? -MAP_PADDING : 0 }}
       showsPointsOfInterests={selectingLocation}
+      customMapStyle={[
+        {
+          featureType: 'poi',
+          elementType: 'labels',
+          stylers: [{ visibility: selectingLocation ? 'on' : 'off' }],
+        },
+      ]}
+      showsMyLocationButton={false}
       toolbarEnabled={false}
       zoomEnabled={activeRestroom === null}
       scrollEnabled={activeRestroom === null}
