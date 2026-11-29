@@ -6,7 +6,9 @@ Run with: `python -m unittest discover -s tests` in the virtual environment.
 """
 
 import unittest
+from datetime import datetime, timedelta
 from operator import truediv
+from unittest.mock import patch
 
 import mongomock_ng
 import app.mongodb
@@ -822,6 +824,15 @@ class RestroomApiTests(unittest.TestCase):
         self.assertEqual(report_response.status_code, 201)
         self.assertEqual(self.reports_collection.count_documents({}), 1)
 
+    def submit_report_on_test_date(self, restroom_id, condition, status, day):
+        # submit reports on controlled dates so the five-day rule can be tested.
+        report_time = datetime(2030, 1, 1, 12, 0) + timedelta(days=day)
+        with patch("app.mongodb.time.time", return_value=report_time.timestamp()):
+            return self.client.post(
+                f"/api/restrooms/{restroom_id}/report",
+                json={"reports": {condition: status}},
+            )
+
     def test_s_3_us_1_t_1_5_dupe_reports_change_flag(self):
         add_response = self.client.post(
             "/api/restrooms",
@@ -833,62 +844,22 @@ class RestroomApiTests(unittest.TestCase):
         )
         rid = add_response.get_json()["restroom"]["restroomId"]
         for i in range(0,4):
-            report_response = self.client.post(
-                f"/api/restrooms/{rid}/report",
-                json={
-                    "reports": {
-                        "broken": True
-                    }
-                },
-
-            )
+            report_response = self.submit_report_on_test_date(rid, "broken", True, i)
             self.assertEqual(report_response.get_json()["restroom"]["reports"]["broken"], False)
 
-        report_response = self.client.post(
-            f"/api/restrooms/{rid}/report",
-            json={
-                "reports": {
-                    "broken": True
-                }
-            },
-
-        )
+        report_response = self.submit_report_on_test_date(rid, "broken", True, 4)
         self.assertEqual(report_response.get_json()["restroom"]["reports"]["broken"], True)
         self.assertEqual(report_response.get_json()["restroom"]["reports"]["busy"], False)
 
-        report_response = self.client.post(
-            f"/api/restrooms/{rid}/report",
-            json={
-                "reports": {
-                    "broken": False
-                }
-            },
-
-        )
+        report_response = self.submit_report_on_test_date(rid, "broken", False, 5)
         self.assertEqual(report_response.get_json()["restroom"]["reports"]["broken"], False)
         self.assertEqual(report_response.get_json()["restroom"]["reports"]["busy"], False)
 
         for i in range(0,4):
-            report_response = self.client.post(
-                f"/api/restrooms/{rid}/report",
-                json={
-                    "reports": {
-                        "broken": True
-                    }
-                },
-
-            )
+            report_response = self.submit_report_on_test_date(rid, "broken", True, i + 6)
             self.assertEqual(report_response.get_json()["restroom"]["reports"]["broken"], False)
 
-        report_response = self.client.post(
-            f"/api/restrooms/{rid}/report",
-            json={
-                "reports": {
-                    "broken": True
-                }
-            },
-
-        )
+        report_response = self.submit_report_on_test_date(rid, "broken", True, 10)
         self.assertEqual(report_response.get_json()["restroom"]["reports"]["broken"], True)
         self.assertEqual(report_response.get_json()["restroom"]["reports"]["busy"], False)
 
@@ -914,52 +885,20 @@ class RestroomApiTests(unittest.TestCase):
         ridone = add_response_one.get_json()["restroom"]["restroomId"]
         ridtwo = add_response_two.get_json()["restroom"]["restroomId"]
         for i in range(0, 4):
-            report_response_one = self.client.post(
-                f"/api/restrooms/{ridone}/report",
-                json={
-                    "reports": {
-                        "broken": True
-                    }
-                },
-
-            )
+            report_response_one = self.submit_report_on_test_date(ridone, "broken", True, i)
             self.assertEqual(report_response_one.get_json()["restroom"]["reports"]["broken"], False)
 
-            report_response_two = self.client.post(
-                f"/api/restrooms/{ridtwo}/report",
-                json={
-                    "reports": {
-                        "broken": True
-                    }
-                },
-
-            )
+            report_response_two = self.submit_report_on_test_date(ridtwo, "broken", True, i)
             self.assertEqual(report_response_two.get_json()["restroom"]["reports"]["broken"], False)
 
-        report_response_one = self.client.post(
-            f"/api/restrooms/{ridone}/report",
-            json={
-                "reports": {
-                    "broken": True
-                }
-            },
-
-        )
+        report_response_one = self.submit_report_on_test_date(ridone, "broken", True, 4)
         self.assertEqual(report_response_one.get_json()["restroom"]["reports"]["broken"], True)
         find_response_two = self.client.get(
             "/api/restrooms/nearest?latitude=36.9920&longitude=-122.0610"
         )
         self.assertEqual(find_response_two.get_json()["restroom"]["reports"]["broken"], False)
 
-        report_response_two = self.client.post(
-            f"/api/restrooms/{ridtwo}/report",
-            json={
-                "reports": {
-                    "broken": True
-                }
-            },
-
-        )
+        report_response_two = self.submit_report_on_test_date(ridtwo, "broken", True, 4)
         self.assertEqual(report_response_two.get_json()["restroom"]["reports"]["broken"], True)
         find_response_one = self.client.get(
             "/api/restrooms/nearest?latitude=36.9910&longitude=-122.0600"
@@ -977,26 +916,10 @@ class RestroomApiTests(unittest.TestCase):
         )
         rid = add_response.get_json()["restroom"]["restroomId"]
         for i in range(0, 4):
-            report_response = self.client.post(
-                f"/api/restrooms/{rid}/report",
-                json={
-                    "reports": {
-                        "nonexistent": True
-                    }
-                },
-
-            )
+            report_response = self.submit_report_on_test_date(rid, "nonexistent", True, i)
             self.assertEqual(report_response.get_json()["restroom"]["reports"]["nonexistent"], False)
 
-        report_response = self.client.post(
-            f"/api/restrooms/{rid}/report",
-            json={
-                "reports": {
-                    "nonexistent": True
-                }
-            },
-
-        )
+        report_response = self.submit_report_on_test_date(rid, "nonexistent", True, 4)
         self.assertEqual(report_response.status_code, 200)
         self.assertEqual(report_response.get_json()["restroom"], {"restroomId": rid})
 
@@ -1016,26 +939,10 @@ class RestroomApiTests(unittest.TestCase):
             json={"cleanliness": 3},
         )
         for i in range(0, 4):
-            report_response = self.client.post(
-                f"/api/restrooms/{rid}/report",
-                json={
-                    "reports": {
-                        "nonexistent": True
-                    }
-                },
-
-            )
+            report_response = self.submit_report_on_test_date(rid, "nonexistent", True, i)
             self.assertEqual(report_response.get_json()["restroom"]["reports"]["nonexistent"], False)
 
-        report_response = self.client.post(
-            f"/api/restrooms/{rid}/report",
-            json={
-                "reports": {
-                    "nonexistent": True
-                }
-            },
-
-        )
+        report_response = self.submit_report_on_test_date(rid, "nonexistent", True, 4)
         self.assertEqual(self.collection.count_documents({}), 0)
         self.assertEqual(self.reports_collection.count_documents({}), 0)
         self.assertEqual(self.ratings_collection.count_documents({}), 0)
@@ -1051,37 +958,24 @@ class RestroomApiTests(unittest.TestCase):
         )
         rid = add_response.get_json()["restroom"]["restroomId"]
         for i in range(0, 4):
-            report_response = self.client.post(
-                f"/api/restrooms/{rid}/report",
-                json={
-                    "reports": {
-                        "nonexistent": True
-                    }
-                },
-
-            )
+            report_response = self.submit_report_on_test_date(rid, "nonexistent", True, i)
             self.assertEqual(report_response.get_json()["restroom"]["reports"]["nonexistent"], False)
 
-        amend_response = self.client.post(
-            "/api/restrooms/amend",
-            json={
-                "restroomId": rid,
-                "name": "Updated restroom",
-                "amenities": {"accessible": False, "singleOccupancy": True},
-                "floor": "3",
-                "directions": "At the end of the north hallway.",
-            },
-        )
+        report_time = datetime(2030, 1, 5, 12, 0)
+        with patch("app.mongodb.time.time", return_value=report_time.timestamp()):
+            amend_response = self.client.post(
+                "/api/restrooms/amend",
+                json={
+                    "restroomId": rid,
+                    "name": "Updated restroom",
+                    "amenities": {"accessible": False, "singleOccupancy": True},
+                    "floor": "3",
+                    "directions": "At the end of the north hallway.",
+                },
+            )
+        self.assertEqual(amend_response.status_code, 200)
 
-        report_response = self.client.post(
-            f"/api/restrooms/{rid}/report",
-            json={
-                "reports": {
-                    "nonexistent": True
-                }
-            },
-
-        )
+        report_response = self.submit_report_on_test_date(rid, "nonexistent", True, 4)
         self.assertEqual(report_response.get_json()["restroom"]["reports"]["nonexistent"], False)
 
     def test_s_3_us_3_t_1_rate_prevents_delete(self):
@@ -1095,31 +989,18 @@ class RestroomApiTests(unittest.TestCase):
         )
         rid = add_response.get_json()["restroom"]["restroomId"]
         for i in range(0, 4):
-            report_response = self.client.post(
-                f"/api/restrooms/{rid}/report",
-                json={
-                    "reports": {
-                        "nonexistent": True
-                    }
-                },
-
-            )
+            report_response = self.submit_report_on_test_date(rid, "nonexistent", True, i)
             self.assertEqual(report_response.get_json()["restroom"]["reports"]["nonexistent"], False)
 
-        cleanliness_response = self.client.post(
-            f"/api/restrooms/{rid}/ratings",
-            json={"cleanliness": 3},
-        )
+        report_time = datetime(2030, 1, 5, 12, 0)
+        with patch("app.mongodb.time.time", return_value=report_time.timestamp()):
+            cleanliness_response = self.client.post(
+                f"/api/restrooms/{rid}/ratings",
+                json={"cleanliness": 3},
+            )
+        self.assertEqual(cleanliness_response.status_code, 201)
 
-        report_response = self.client.post(
-            f"/api/restrooms/{rid}/report",
-            json={
-                "reports": {
-                    "nonexistent": True
-                }
-            },
-
-        )
+        report_response = self.submit_report_on_test_date(rid, "nonexistent", True, 4)
         self.assertEqual(report_response.get_json()["restroom"]["reports"]["nonexistent"], False)
 
 if __name__ == "__main__":
