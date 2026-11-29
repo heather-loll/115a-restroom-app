@@ -303,8 +303,7 @@ def get_new_restroom_data():
         "name": name,
         "latitude": latitude,
         "longitude": longitude,
-        # address is not stored until the team chooses a structured address format.
-        "address": None,
+        "address": address,
         "amenities": validated_amenities,
         "cleanliness_rating": cleanliness_rating,
         "floor": floor,
@@ -335,6 +334,16 @@ def get_amended_restroom_data():
     if error:
         return None, error
 
+    address = data.get("address")
+    if address is not None:
+        if not isinstance(address, str) or not address.strip():
+            return None, (
+                "JSON field 'address' must be a non-empty string when provided."
+            )
+        address = address.strip()
+        if len(address) > 200:
+            return None, "JSON field 'address' must be 200 characters or fewer."
+
     validated_amenities, _, error = get_restroom_amenities(
         data,
         accepts_cleanliness=False,
@@ -346,6 +355,7 @@ def get_amended_restroom_data():
         "restroomId": restroom_id,
         "name": name,
         "amenities": validated_amenities,
+        "address": address,
         "floor": floor,
         "directions": directions,
     }, None
