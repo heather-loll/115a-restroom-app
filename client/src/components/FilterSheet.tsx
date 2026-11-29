@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     //ios and android layering, didn't fix my issue but it adds a neat shadow
-    zIndex: 2,
-    elevation: 2,
+    //zIndex: 2,
+    //elevation: 2,
   }   
 });
