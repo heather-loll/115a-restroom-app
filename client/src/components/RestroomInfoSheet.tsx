@@ -13,6 +13,8 @@ import {
   Transgender,
   X,
   ChevronRight,
+  Users,
+  Wrench,
 } from 'lucide-react-native';
 import { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -150,6 +152,24 @@ export default function RestroomInfoSheet({ restroom, setActiveRestroom }: Restr
           <>
             <Text style={styles.sheetHeader}>{localData.name}</Text>
             <Text style={styles.sheetAddress}>{localData.address}</Text>
+
+            {localData.reports?.broken && (
+              <View style={styles.warningBanner}>
+                <Wrench color="#461901" />
+                <Text style={styles.warningBannerText}>
+                  This restroom may have broken equipment!
+                </Text>
+              </View>
+            )}
+
+            {localData.reports?.busy && (
+              <View style={styles.warningBanner}>
+                <Users color="#461901" />
+                <Text style={styles.warningBannerText}>
+                  This restroom may be busy at the moment.
+                </Text>
+              </View>
+            )}
 
             <View style={styles.sheetSubHeaderContainer}>
               <Text style={styles.sheetSubHeader}>Bathroom Rating</Text>
@@ -317,5 +337,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#F2F2F7',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  warningBanner: {
+    backgroundColor: '#FEF3C6',
+    paddingInline: 12,
+    paddingBlock: 8,
+    flexDirection: 'row',
+    borderRadius: 6,
+    alignItems: 'center',
+    gap: 8,
+    marginBlockEnd: 12,
+  },
+  warningBannerText: {
+    color: '#461901',
+    fontWeight: 600,
   },
 });
