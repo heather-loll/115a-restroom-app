@@ -38,10 +38,12 @@ export default function CleanlinessRanking({
         return (
           <Pressable
             key={id}
+            role="radio"
+            aria-checked={selected === id}
+            aria-label={`${label} cleanliness`}
             onPress={() => {
               setSelected(selected === id ? 0 : id);
               hapticSelection();
-
               callback();
             }}
             // android_ripple={{ color: !selected ? '#ffffff50' : '#0099331a', foreground: true }}
@@ -64,7 +66,7 @@ export default function CleanlinessRanking({
               selected === id && selectedStyles,
             ]}>
             <Icon color="black" />
-            <Text>{label}</Text>
+            <Text aria-hidden>{label}</Text>
           </Pressable>
         );
       })}

@@ -75,6 +75,20 @@ jest.mock('@gorhom/bottom-sheet', () => {
     Toaster: () => null,
   }));
 
+  jest.mock('expo-location', () => ({
+    requestForegroundPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
+    getForegroundPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
+    getCurrentPositionAsync: jest.fn().mockResolvedValue({
+      coords: { latitude: 37.0, longitude: -122.0 },
+    }),
+    reverseGeocodeAsync: jest
+      .fn()
+      .mockResolvedValue([
+        { street: '1 Test St', city: 'Santa Cruz', region: 'CA', postalCode: '95064' },
+      ]),
+    Accuracy: { Balanced: 3, High: 4 },
+  }));
+
   const passthrough = ({ children }: Props) => React.createElement(View, null, children);
 
   return {
