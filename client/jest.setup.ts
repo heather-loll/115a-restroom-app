@@ -1,0 +1,88 @@
+type Props = { children?: React.ReactNode };
+
+type Handle = {
+  expand: () => void;
+  collapse: () => void;
+  close: () => void;
+  forceClose: () => void;
+  snapToIndex: (index: number) => void;
+};
+
+jest.mock('@gorhom/bottom-sheet', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+
+  const BottomSheet = React.forwardRef(({ children }: Props, ref: Handle) => {
+    React.useImperativeHandle(ref, () => ({
+      expand: () => {},
+      collapse: () => {},
+      close: () => {},
+      forceClose: () => {},
+      snapToIndex: () => {},
+    }));
+    return React.createElement(View, null, children);
+  });
+
+  jest.mock('react-native-mmkv', () => {
+    const React = require('react') as typeof import('react');
+    const store = new Map<string, string | number | boolean>();
+
+    const createMMKV = () => ({
+      set: (key: string, value: string | number | boolean) => {
+        store.set(key, value);
+      },
+      getString: (key: string) => store.get(key) as string | undefined,
+      getNumber: (key: string) => store.get(key) as number | undefined,
+      getBoolean: (key: string) => store.get(key) as boolean | undefined,
+      contains: (key: string) => store.has(key),
+      remove: (key: string) => store.delete(key),
+      delete: (key: string) => store.delete(key),
+      clearAll: () => store.clear(),
+      getAllKeys: () => Array.from(store.keys()),
+    });
+
+    const makeHook =
+      <T>() =>
+      (key: string) => {
+        const [value, setValue] = React.useState<T | undefined>(store.get(key) as T | undefined);
+        const set = (next: T | undefined) => {
+          if (next === undefined) store.delete(key);
+          else store.set(key, next as string | number | boolean);
+          setValue(next);
+        };
+        return [value, set] as const;
+      };
+
+    return {
+      createMMKV,
+      MMKV: jest.fn(createMMKV),
+      useMMKVBoolean: makeHook<boolean>(),
+      useMMKVString: makeHook<string>(),
+      useMMKVNumber: makeHook<number>(),
+    };
+  });
+
+  jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+
+  jest.mock('sonner-native', () => ({
+    toast: {
+      error: jest.fn(),
+      success: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      dismiss: jest.fn(),
+    },
+    Toaster: () => null,
+  }));
+
+  const passthrough = ({ children }: Props) => React.createElement(View, null, children);
+
+  return {
+    __esModule: true,
+    default: BottomSheet,
+    BottomSheetView: passthrough,
+    BottomSheetScrollView: passthrough,
+    BottomSheetBackdrop: () => null,
+    BottomSheetTextInput: require('react-native').TextInput,
+  };
+});
