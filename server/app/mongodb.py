@@ -8,6 +8,7 @@ import datetime
 import time
 from math import asin, cos, radians, sin, sqrt
 from uuid import uuid4
+from .geocode import valid_address
 
 from flask import current_app
 from pymongo import MongoClient, ReturnDocument
@@ -215,10 +216,11 @@ def build_restroom_document(
     name,
     latitude,
     longitude,
-    address,
     amenities,
+    address=None,
     floor=None,
     directions=None,
+    validate_address=True,
 ):
     # create one MongoDB document from already validated frontend data.
     document = {
@@ -234,7 +236,10 @@ def build_restroom_document(
         "source": "user",
     }
 
-    if address is not None:
+    if address is not None and validate_address:
+        if valid_address(address, latitude, longitude):
+            document["address"] = address
+    if address is not None and not validate_address:
         document["address"] = address
     if amenities:
         document["amenities"] = amenities
@@ -279,8 +284,8 @@ def create_restroom(
     name,
     latitude,
     longitude,
-    address,
     amenities,
+    address=None,
     floor=None,
     directions=None,
     cleanliness_rating=None,
@@ -291,8 +296,8 @@ def create_restroom(
         name,
         latitude,
         longitude,
-        address,
         amenities,
+        address=address,
         floor=floor,
         directions=directions,
     )
@@ -331,7 +336,7 @@ def create_restroom(
     return document_to_restroom(document)
 
 
-def edit_restroom(restroomId, name, amenities, floor=None, directions=None):
+def edit_restroom(restroomId, name, amenities, address=None, floor=None, directions=None):
     # update a known restroom and return its shared frontend JSON shape.
     collection = get_restrooms_collection()
     document = collection.find_one({"restroomId": restroomId})
@@ -345,6 +350,9 @@ def edit_restroom(restroomId, name, amenities, floor=None, directions=None):
     # excluded location details leave previously saved information unchanged.
     if floor is not None:
         document["floor"] = floor
+    if address is not None and document.get("address", None) is None:
+        if valid_address(address, document["latitude"], document["longitude"]):
+            document["address"] = address
     if directions is not None:
         document["directions"] = directions
     collection.replace_one({"restroomId": restroomId}, document)
