@@ -30,6 +30,7 @@ function Setting({
       </View>
       <View>
         <Switch
+          aria-label={`${text} Toggle`}
           value={switched ?? true}
           onValueChange={switchAction}
           trackColor={{ true: '#009966' }}
