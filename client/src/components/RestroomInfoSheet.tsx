@@ -246,7 +246,7 @@ export default function RestroomInfoSheet({ restroom, setActiveRestroom }: Restr
                 icon={Transgender}
               />
               <AmenityItem
-                shown={localData.amenities?.menstrualProductsAvailible === true}
+                shown={localData.amenities?.menstrualProductsAvailable === true}
                 label="Menstrual Products"
                 icon={Droplets}
               />

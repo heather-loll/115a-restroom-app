@@ -27,18 +27,17 @@ export const get = async <T = any>(
 export const post = async <T = any>(
   endpoint: string,
   body: any,
-): Promise<[T | null, Error | null]> => {
-  console.log(`${BASE_URI}${endpoint}`, body);
+): Promise<[T | null, Error | null, number | null]> => {
   try {
     const response = await axios.post(`${BASE_URI}${endpoint}`, body, {
       timeout: HTTP_TIMEOUT_SECONDS * 1000,
     });
-    return [response.data, null];
+    return [response.data, null, response.status];
   } catch (err) {
     if (err instanceof Error) {
-      return [null, err];
+      return [null, err, null];
     }
 
-    return [null, new Error(String(err))];
+    return [null, new Error(String(err)), null];
   }
 };

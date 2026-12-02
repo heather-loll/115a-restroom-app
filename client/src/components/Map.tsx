@@ -116,6 +116,8 @@ export default function Map({
           stylers: [{ visibility: selectingLocation ? 'on' : 'off' }],
         },
       ]}
+      showsIndoorLevelPicker={false}
+      showsIndoors={false}
       showsMyLocationButton={false}
       toolbarEnabled={false}
       zoomEnabled={activeRestroom === null}

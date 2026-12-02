@@ -21,7 +21,7 @@ type AmenitiesList = {
   accessible?: boolean;
   unisex?: boolean;
   singleOccupancy?: boolean;
-  menstrualProductsAvailible?: boolean;
+  menstrualProductsAvailable?: boolean;
   babyChangingStation?: boolean;
 };
 
@@ -30,7 +30,7 @@ type AmenityId =
   | 'accessible'
   | 'unisex'
   | 'singleOccupancy'
-  | 'menstrualProductsAvailible'
+  | 'menstrualProductsAvailable'
   | 'babyChangingStation';
 
 interface GetRestroomsAPIResponse {
