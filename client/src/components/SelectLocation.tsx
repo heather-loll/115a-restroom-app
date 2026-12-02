@@ -7,7 +7,6 @@ import { getNearestAddress } from '../utils/location';
 
 import { useSelectingLocationToCreateStore, useCurrentMapLocationStore } from '../utils/stores';
 import { ProgressiveBlur } from './ProgressiveBlur';
-import Button from './Button';
 
 interface SelectLocationProps {
   setAddRestroomSheetOpen: Dispatch<SetStateAction<boolean>>;
@@ -19,7 +18,6 @@ export default function SelectLocation({ setAddRestroomSheetOpen }: SelectLocati
   const [currentMapLocation] = useCurrentMapLocationStore();
 
   const [currentDisplayedAddress, setCurrentDisplayedAddress] = useState<string | null>(null);
-  const [closeButtonVisible, setCloseButtonVisible] = useState(true);
 
   useEffect(() => {
     (async () => {
@@ -40,10 +38,8 @@ export default function SelectLocation({ setAddRestroomSheetOpen }: SelectLocati
   }, [currentMapLocation]);
 
   const next = () => {
-    setCloseButtonVisible(false);
     setAddRestroomSheetOpen(true);
 
-    // Delay to prevent layout shift when adding back bottom nav
     setTimeout(() => {
       setSelectingLocation(false);
     }, 300);
@@ -81,11 +77,6 @@ export default function SelectLocation({ setAddRestroomSheetOpen }: SelectLocati
           <Text style={styles.confirmLocationText}>Confirm Location</Text>
         </Pressable>
       </View>
-      {closeButtonVisible && (
-        <Pressable style={styles.closeButton} onPress={() => close()}>
-          <X size={24} color="#85858B" />
-        </Pressable>
-      )}
     </>
   );
 }
