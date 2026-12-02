@@ -80,7 +80,8 @@ export default function FilterSheet({
   return (
     <BottomSheet
       ref={bottomSheetRef}
-      snapPoints={[250]}
+      enableDynamicSizing={false}
+      snapPoints={[340]}
       enablePanDownToClose={true}
       handleComponent={renderHandle}
       index={0}
@@ -148,7 +149,7 @@ const styles = StyleSheet.create({
   sheetHeader: {
     fontWeight: 800,
     fontSize: 24,
-    marginBottom: 16,
+    marginBottom: 18,
   },
   amenityContainer: {
     flexDirection: 'row',
@@ -163,14 +164,14 @@ const styles = StyleSheet.create({
   listItem: {
     borderWidth: 2,
     borderRadius: 12,
-    paddingBlock: 10,
+    paddingBlock: 16,
     borderColor: '#dddddd',
     width: '48%',
     flexDirection: 'row',
     gap: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
+    marginBottom: 12,
   },
   amenityText: {
     fontSize: 13,
