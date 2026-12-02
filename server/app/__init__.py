@@ -51,6 +51,7 @@ def create_app(test_config=None):
     ATLAS_PRIVKEY = os.environ.get("ATLAS_PRIVKEY", None)
     #atlas project ID
     ATLAS_PID = os.environ.get("ATLAS_PID", None)
+    RATELIMIT_ENABLED = os.environ.get("RATELIMIT_ENABLED", None)
 
     if PYTHON_ANYWHERE is not None:
         add_atlas_ip(ATLAS_PUBKEY, ATLAS_PRIVKEY, ATLAS_PID)
@@ -79,6 +80,7 @@ def create_app(test_config=None):
         FORCE_REPORTS=os.environ.get(
             "FORCE_REPORTS", None
         ),
+        RATELIMIT_ENABLED = RATELIMIT_ENABLED is not None,
         RATELIMIT_STORAGE_URI="memory://",
         RATELIMIT_HEADERS_ENABLED=True,
         RATELIMIT_DEFAULT=""
