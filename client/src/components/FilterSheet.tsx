@@ -40,7 +40,7 @@ export type amenityFilters = {
   accessible: boolean;
   unisex: boolean;
   singleOccupancy: boolean;
-  menstrualProductsAvailible: boolean;
+  menstrualProductsAvailable: boolean;
   babyChangingStation: boolean;
 };
 
@@ -121,10 +121,10 @@ export default function FilterSheet({
             onToggle={toggleAmenity}
           />
           <ToggleAmenity
-            id="menstrualProductsAvailible"
+            id="menstrualProductsAvailable"
             label="Menstrual Products"
             icon={Droplets}
-            checked={draft.menstrualProductsAvailible}
+            checked={draft.menstrualProductsAvailable}
             onToggle={toggleAmenity}
           />
           <ToggleAmenity

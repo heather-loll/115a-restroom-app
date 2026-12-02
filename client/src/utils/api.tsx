@@ -2,6 +2,8 @@ import { get, post } from './http';
 import { restroomsCache } from './cache';
 import { errorToast } from './toast';
 
+import { useRestrooms } from './stores';
+
 // Error unwrapping: always returns an array of [ResponseObject?, Error?]
 // If there's no error, it will be [ResponseObject, null]
 // If there is an error, it will be [null, Error]
@@ -43,7 +45,7 @@ export const API_submitRestroom = async (
   cleanliness: 1 | 2 | 3 | undefined = undefined,
   amenities: AmenitiesList,
 ): Promise<Restroom | null> => {
-  const [data, error] = await post<Restroom>('/restrooms', {
+  const [data, error] = await post<any>('/restrooms', {
     name,
     longitude,
     latitude,
@@ -55,6 +57,9 @@ export const API_submitRestroom = async (
   if (error || !data) {
     return null;
   }
+
+  const restrooms = useRestrooms.get();
+  useRestrooms.set([data.restroom, ...restrooms]);
 
   return data;
 };
@@ -71,6 +76,13 @@ export const API_rateRestroom = async (
     return false;
   }
 
+  const restrooms = useRestrooms.get();
+  const idx = restrooms.findIndex(i => i.restroomId === restroomId);
+
+  if (idx >= 0) {
+    useRestrooms.set(restrooms.with(idx, data.restroom));
+  }
+
   return true;
 };
 
@@ -79,9 +91,20 @@ export const API_reportRestroom = async (
   report: 'broken' | 'busy' | 'nonexistent',
   value: boolean,
 ): Promise<boolean> => {
-  const [, error] = await post(`/restrooms/${restroomId}/report`, {
-    [report]: value,
+  const [data, error, status] = await post(`/restrooms/${restroomId}/report`, {
+    reports: {
+      [report]: value,
+    },
   });
 
-  return !!error;
+  const restrooms = useRestrooms.get();
+  const idx = restrooms.findIndex(i => i.restroomId === restroomId);
+
+  if (status === 200) {
+    useRestrooms.set(restrooms.toSpliced(idx, 1));
+  } else if (idx >= 0) {
+    useRestrooms.set(restrooms.with(idx, data.restroom));
+  }
+
+  return !error;
 };

@@ -1,4 +1,4 @@
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Alert } from 'react-native';
 import { API_reportRestroom } from '../utils/api';
 import { successToast, errorToast } from '../utils/toast';
 
@@ -40,14 +40,14 @@ export default function FeedbackCard({ restroomId, report }: FeedbackCardProps) 
         <Pressable
           disabled={storageState !== undefined}
           onPress={() => {
-            submit(true);
+            submit(report !== 'nonexistent');
           }}>
           <Text style={styles.answerText}>Yes</Text>
         </Pressable>
         <Pressable
           disabled={storageState !== undefined}
           onPress={() => {
-            submit(false);
+            submit(report === 'nonexistent');
           }}>
           <Text style={styles.answerText}>No</Text>
         </Pressable>

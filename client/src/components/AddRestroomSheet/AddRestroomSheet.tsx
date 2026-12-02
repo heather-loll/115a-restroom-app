@@ -42,7 +42,7 @@ export default function AddRestroomSheet({ setAddRestroomSheetOpen }: AddRestroo
     accessible: false,
     unisex: false,
     singleOccupancy: false,
-    menstrualProductsAvailible: false,
+    menstrualProductsAvailable: false,
     babyChangingStation: false,
   });
 

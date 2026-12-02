@@ -11,16 +11,17 @@ import BottomNav from '../components/BottomNav';
 import RestroomInfoSheet from '../components/RestroomInfoSheet';
 
 import { API_getRestrooms } from '../utils/api';
+import { useRestrooms } from '../utils/stores';
 
 export default function Index() {
   const [activeRestroom, setActiveRestroom] = useState<Restroom | null>(null);
-  const [restrooms, setRestrooms] = useState<Restroom[]>([]);
+  const [restrooms, setRestrooms] = useRestrooms();
   const [amenitiesApplied, setAmenitiesApplied] = useState<amenityFilters>({
     paymentRequired: false,
     accessible: false,
     unisex: false,
     singleOccupancy: false,
-    menstrualProductsAvailible: false,
+    menstrualProductsAvailable: false,
     babyChangingStation: false,
   });
 
@@ -33,36 +34,7 @@ export default function Index() {
     })();
 
     // Add placeholder restrooms since API isnt up yet
-    setRestrooms([
-      ...restrooms,
-      {
-        restroomId: 's',
-        name: 'Front & Soquel Restrooms',
-        address: '315 Front Street, Santa Cruz, CA',
-        latitude: 36.97326466616349,
-        longitude: -122.02507860065315,
-        amenities: {
-          cleanliness: 1.3,
-          unisex: true,
-          singleOccupancy: true,
-          babyChangingStation: false,
-        },
-      },
-      {
-        restroomId: 'constance',
-        name: 'Pleasure Pizza',
-        address: '1415 Pacific Ave, Santa Cruz, CA',
-        latitude: 36.975188,
-        longitude: -122.026669,
-        amenities: {
-          unisex: true,
-          singleOccupancy: true,
-          babyChangingStation: true,
-          paymentRequired: true,
-          menstrualProductsAvailible: true,
-        },
-      },
-    ]);
+    setRestrooms(restrooms);
   }, []);
 
   return (
