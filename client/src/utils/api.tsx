@@ -45,15 +45,16 @@ export const API_submitRestroom = async (
   cleanliness: 1 | 2 | 3 | undefined = undefined,
   amenities: AmenitiesList,
 ): Promise<Restroom | null> => {
+  const tempAmenities = { ...amenities };
+  if (cleanliness) {
+    tempAmenities.cleanliness = cleanliness;
+  }
   const [data, error] = await post<any>('/restrooms', {
     name,
     longitude,
     latitude,
     address,
-    amenities: {
-      cleanliness,
-      ...amenities,
-    },
+    amenities: tempAmenities,
   });
 
   if (error || !data) {
