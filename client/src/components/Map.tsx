@@ -6,7 +6,6 @@ import type RNMapView from 'react-native-maps';
 import { haptic } from '../utils/haptics';
 
 import { useCurrentMapLocationStore, useSelectingLocationToCreateStore } from '../utils/stores';
-import { amenityFilters } from './FilterSheet';
 
 type PinState = {
   markerId: string | null;
