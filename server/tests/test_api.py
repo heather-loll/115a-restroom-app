@@ -1008,7 +1008,7 @@ class RestroomApiTests(unittest.TestCase):
     #also needs to be disabled on CI since we are relying on a 3rd party service
     @patch("app.geocode.get_geolocator")
     @unittest.skipIf(os.environ.get("CI") == "true", "Not intended to be automated")
-    def bonus_address_validates(self, get_geolocator_mock):
+    def test_bonus_address_validates(self, get_geolocator_mock):
         get_geolocator_mock.return_value = Nominatim(user_agent=f"restroom-test")
         response = self.client.post(
             "/api/restrooms",
@@ -1029,7 +1029,7 @@ class RestroomApiTests(unittest.TestCase):
 
     @patch("app.geocode.get_geolocator")
     @unittest.skipIf(os.environ.get("CI") == "true", "Not intended to be automated")
-    def bonus_address_invalidates(self, get_geolocator_mock):
+    def test_bonus_address_invalidates(self, get_geolocator_mock):
         get_geolocator_mock.return_value = Nominatim(user_agent=f"restroom-test")
         response = self.client.post(
             "/api/restrooms",
@@ -1050,7 +1050,7 @@ class RestroomApiTests(unittest.TestCase):
 
     @patch("app.geocode.get_geolocator")
     @unittest.skipIf(os.environ.get("CI") == "true", "Not intended to be automated")
-    def bonus_address_amends(self, get_geolocator_mock):
+    def test_bonus_address_amends(self, get_geolocator_mock):
         get_geolocator_mock.return_value = Nominatim(user_agent=f"restroom-test")
         response = self.client.post(
             "/api/restrooms",
@@ -1072,16 +1072,18 @@ class RestroomApiTests(unittest.TestCase):
         response = self.client.post(
             "/api/restrooms/amend",
             json={
+                "name": "New Campus Restroom",
                 "restroomId": restroom_id,
                 "directions": "At the end of the north hallway.",
                 "address": "1156 High Street Santa Cruz",
             },
         )
+        print(response.get_json())
         self.assertEqual(response.get_json()["restroom"].get("address", None), "1156 High Street Santa Cruz")
 
     @patch("app.geocode.get_geolocator")
     @unittest.skipIf(os.environ.get("CI") == "true", "Not intended to be automated")
-    def bonus_address_skips_amends(self, get_geolocator_mock):
+    def test_bonus_address_skips_amends(self, get_geolocator_mock):
         get_geolocator_mock.return_value = Nominatim(user_agent=f"restroom-test")
         response = self.client.post(
             "/api/restrooms",
@@ -1105,11 +1107,33 @@ class RestroomApiTests(unittest.TestCase):
             "/api/restrooms/amend",
             json={
                 "restroomId": restroom_id,
+                "name": "New Campus Restroom",
                 "directions": "At the end of the north hallway.",
                 "address": "1156 High Street Santa Cruz, CA",
             },
         )
         self.assertEqual(response.get_json()["restroom"].get("address", None), "1156 High Street Santa Cruz")
+
+    def test_bonus_new_restroom_has_cleanliness(self):
+        response = self.client.post(
+            "/api/restrooms",
+            json={
+                "name": "New Campus Restroom",
+                "latitude": 36.9773836,
+                "longitude": -122.0549357,
+                "address": "1156 High Street Santa Cruz",
+                "floor": "B1",
+                "directions": "Go downstairs from the main entrance.",
+                "amenities": {
+                    "accessible": True,
+                    "singleOccupancy": True,
+                    "cleanliness": 2,
+                },
+            },
+        )
+
+        self.assertEqual(self.ratings_collection.count_documents({}), 1)
+        self.assertEqual(response.get_json()["restroom"]["amenities"].get("cleanliness", None), 2.0)
 
 
 if __name__ == "__main__":

@@ -218,6 +218,10 @@ using population standard deviation. If only one group has reports, it uses that
 group's value. Equal deviations or no recent busy reports give `false`. This is an
 estimate based on submitted reports, not a live occupancy measurement. Statuses are recalculated when a report is submitted, so they do not automatically update when reports become older than 14 days.
 
+### Reference Backend
+
+Stable backend is currently hosted at `CallieLZ.pythonanywhere.com`
+
 ### Stop the Backend
 
 1. In the terminal running `python run.py`, `Control` + `C` to stop the Flask server
