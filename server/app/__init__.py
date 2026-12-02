@@ -76,6 +76,9 @@ def create_app(test_config=None):
         # each Flask app receives its own temporary cache for restroom searches.
         # tests can replace this with a cache that uses a controlled clock.
         RESTROOM_SEARCH_CACHE=RestroomSearchCache(),
+        NUM_REPORTDAYS=int(os.environ.get(
+            "NUM_REPORTDAYS", "5"
+        )),
         RATELIMIT_STORAGE_URI="memory://",
         RATELIMIT_HEADERS_ENABLED=True,
         RATELIMIT_DEFAULT=""

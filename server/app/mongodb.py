@@ -360,13 +360,16 @@ def edit_restroom(restroomId, name, amenities, address=None, floor=None, directi
     return document_to_restroom(document)
 
 
-def confirmed_on_five_days(reports):
-    # select the five latest dates that have reports for this condition.
+def confirmed_on_n_days(reports):
+    # select the (default) five latest dates that have reports for this condition.
     # a false report on any selected date prevents confirmation.
+    n = current_app.config.get("NUM_REPORTDAYS", None)
+    if n < 1 or n is None:
+        return False
     latest_dates = sorted(
         {report["timestamp"].date() for report in reports}, reverse=True
-    )[:5]
-    if len(latest_dates) < 5:
+    )[:n]
+    if len(latest_dates) < n:
         return False
 
     return all(
@@ -447,8 +450,8 @@ def add_restroom_report(restroom_id, reports_val):
         raise MongoDatabaseError("Report object with no linked reports")
 
     is_busy = calculate_busy_status(report_history["busy"], timestamp)
-    is_broken = confirmed_on_five_days(report_history["broken"])
-    is_nonexistent = confirmed_on_five_days(report_history["nonexistent"])
+    is_broken = confirmed_on_n_days(report_history["broken"])
+    is_nonexistent = confirmed_on_n_days(report_history["nonexistent"])
 
     # store the current shared summary separately from the individual reports.
     document = restroom_collection.find_one_and_update(
