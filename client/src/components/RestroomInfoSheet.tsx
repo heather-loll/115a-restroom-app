@@ -18,17 +18,18 @@ import {
 } from 'lucide-react-native';
 import { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { undoToast } from '../utils/toast';
+import { errorToast, successToast, undoToast } from '../utils/toast';
 import { toast } from 'sonner-native';
 
 import RestroomRating from './RestroomRating';
 import CleanlinessRanking from './AddRestroomSheet/CleanlinessRanking';
 
-import { API_rateRestroom } from '../utils/api';
+import { API_rateRestroom, API_updateAmenities } from '../utils/api';
 
 import { useSharedValue, useAnimatedReaction } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import FeedbackCard from './FeedbackCard';
+import AmenityToggleList from './AmenityToggleList';
 
 interface AmenityItemProps {
   shown: boolean;
@@ -116,6 +117,8 @@ export default function RestroomInfoSheet({ restroom, setActiveRestroom }: Restr
 
   const onEventualClose = () => {
     setActiveRestroom(null);
+    setAmenityEditorOpen(false);
+    setCleanlinessEditorOpen(false);
   };
 
   //modifies the actual top bar to contain the back button so that it doesnt get covered up
@@ -133,6 +136,16 @@ export default function RestroomInfoSheet({ restroom, setActiveRestroom }: Restr
 
   const [cleanlinessEditorOpen, setCleanlinessEditorOpen] = useState(false);
   const [cleanScore, setCleanScore] = useState<0 | 1 | 2 | 3>(0);
+
+  const [amenityEditorOpen, setAmenityEditorOpen] = useState(false);
+  const [amenityProposals, setAmenityProposals] = useState<amenityFilters>({
+    paymentRequired: false,
+    accessible: false,
+    unisex: false,
+    singleOccupancy: false,
+    menstrualProductsAvailable: false,
+    babyChangingStation: false,
+  });
 
   return (
     <BottomSheet
@@ -220,42 +233,102 @@ export default function RestroomInfoSheet({ restroom, setActiveRestroom }: Restr
               />
             )}
 
-            <Text style={styles.sheetSubHeader}>Amenities</Text>
-            <View style={styles.amenityContainer}>
-              {Object.keys(localData.amenities ?? {}).length === 0 && (
-                <Text>This restroom has no amenities on record.</Text>
+            <View style={styles.sheetSubHeaderContainer}>
+              <Text style={styles.sheetSubHeader}>Amenities</Text>
+              {!amenityEditorOpen ? (
+                <Pressable
+                  style={styles.subHeadingButton}
+                  onPress={() => {
+                    setAmenityProposals({
+                      paymentRequired: localData.amenities?.paymentRequired ?? false,
+                      accessible: localData.amenities?.accessible ?? false,
+                      unisex: localData.amenities?.unisex ?? false,
+                      singleOccupancy: localData.amenities?.singleOccupancy ?? false,
+                      menstrualProductsAvailable:
+                        localData.amenities?.menstrualProductsAvailable ?? false,
+                      babyChangingStation: localData.amenities?.babyChangingStation ?? false,
+                    });
+                    setAmenityEditorOpen(!amenityEditorOpen);
+                  }}>
+                  <Text style={styles.subHeadingButtonText}>Propose a change</Text>
+                  <ChevronRight size={18} color="#009966" />
+                </Pressable>
+              ) : (
+                <View style={styles.dualButton}>
+                  <Pressable
+                    style={styles.subHeadingButton}
+                    onPress={() => {
+                      setAmenityEditorOpen(!amenityEditorOpen);
+                    }}>
+                    <Text style={styles.subHeadingButtonText}>Cancel</Text>
+                  </Pressable>
+                  <Text style={{ color: '#bbbbbb' }}>•</Text>
+                  <Pressable
+                    style={styles.subHeadingButton}
+                    onPress={async () => {
+                      const res = await API_updateAmenities(
+                        localData.restroomId,
+                        localData.name ?? '',
+                        amenityProposals,
+                      );
+
+                      setAmenityEditorOpen(!amenityEditorOpen);
+
+                      if (res) {
+                        successToast('Thanks for your feedback!');
+                      } else {
+                        errorToast('Could not change the amenities for this restroom.');
+                      }
+                    }}>
+                    <Text style={styles.subHeadingButtonText}>Submit</Text>
+                    <ChevronRight size={18} color="#009966" />
+                  </Pressable>
+                </View>
               )}
-              <AmenityItem
-                shown={localData.amenities?.paymentRequired === true}
-                label="Customers Only"
-                icon={LockKeyhole}
-              />
-              <AmenityItem
-                shown={localData.amenities?.accessible === true}
-                label="Accessible"
-                icon={Accessibility}
-              />
-              <AmenityItem
-                shown={localData.amenities?.singleOccupancy === true}
-                label="Single Occupancy"
-                icon={DoorClosed}
-              />
-              <AmenityItem
-                shown={localData.amenities?.unisex === true}
-                label="Gender Neutral"
-                icon={Transgender}
-              />
-              <AmenityItem
-                shown={localData.amenities?.menstrualProductsAvailable === true}
-                label="Menstrual Products"
-                icon={Droplets}
-              />
-              <AmenityItem
-                shown={localData.amenities?.babyChangingStation === true}
-                label="Changing Station"
-                icon={Baby}
-              />
             </View>
+
+            {!amenityEditorOpen ? (
+              <View style={styles.amenityContainer}>
+                {Object.keys(localData.amenities ?? {}).length === 0 && (
+                  <Text>This restroom has no amenities on record.</Text>
+                )}
+                <AmenityItem
+                  shown={localData.amenities?.paymentRequired === true}
+                  label="Customers Only"
+                  icon={LockKeyhole}
+                />
+                <AmenityItem
+                  shown={localData.amenities?.accessible === true}
+                  label="Accessible"
+                  icon={Accessibility}
+                />
+                <AmenityItem
+                  shown={localData.amenities?.singleOccupancy === true}
+                  label="Single Occupancy"
+                  icon={DoorClosed}
+                />
+                <AmenityItem
+                  shown={localData.amenities?.unisex === true}
+                  label="Gender Neutral"
+                  icon={Transgender}
+                />
+                <AmenityItem
+                  shown={localData.amenities?.menstrualProductsAvailable === true}
+                  label="Menstrual Products"
+                  icon={Droplets}
+                />
+                <AmenityItem
+                  shown={localData.amenities?.babyChangingStation === true}
+                  label="Changing Station"
+                  icon={Baby}
+                />
+              </View>
+            ) : (
+              <>
+                <AmenityToggleList toggled={[amenityProposals, setAmenityProposals]} />
+              </>
+            )}
+
             <Text style={styles.sheetSubHeader}>Tell us more!</Text>
             <View>
               <FeedbackCard restroomId={localData.restroomId} report="nonexistent" />
@@ -352,5 +425,10 @@ const styles = StyleSheet.create({
   warningBannerText: {
     color: '#461901',
     fontWeight: 600,
+  },
+  dualButton: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
   },
 });

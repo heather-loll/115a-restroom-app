@@ -50,8 +50,10 @@ export const API_submitRestroom = async (
     longitude,
     latitude,
     address,
-    cleanliness,
-    amenities,
+    amenities: {
+      cleanliness,
+      ...amenities,
+    },
   });
 
   if (error || !data) {
@@ -70,6 +72,31 @@ export const API_rateRestroom = async (
 ): Promise<boolean> => {
   const [data, error] = await post(`/restrooms/${restroomId}/ratings`, {
     cleanliness,
+  });
+
+  if (error || !data) {
+    return false;
+  }
+
+  const restrooms = useRestrooms.get();
+  const idx = restrooms.findIndex(i => i.restroomId === restroomId);
+
+  if (idx >= 0) {
+    useRestrooms.set(restrooms.with(idx, data.restroom));
+  }
+
+  return true;
+};
+
+export const API_updateAmenities = async (
+  restroomId: string,
+  name: string,
+  amenities: amenityFilters | AmenitiesList,
+): Promise<boolean> => {
+  const [data, error] = await post(`/restrooms/amend`, {
+    restroomId,
+    name,
+    amenities,
   });
 
   if (error || !data) {

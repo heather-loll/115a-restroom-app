@@ -1,10 +1,10 @@
 import BottomSheet from '@gorhom/bottom-sheet';
 import { ListFilter, Plus, Settings } from 'lucide-react-native';
-import { Children, Dispatch, SetStateAction, useRef, useState } from 'react';
+import { Dispatch, SetStateAction, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSelectingLocationToCreateStore } from '../utils/stores';
 import AddRestroomSheet from './AddRestroomSheet/AddRestroomSheet';
-import FilterSheet, { amenityFilters } from './FilterSheet';
+import FilterSheet from './FilterSheet';
 import SettingsSheet from './SettingsSheet';
 import SelectLocation from './SelectLocation';
 

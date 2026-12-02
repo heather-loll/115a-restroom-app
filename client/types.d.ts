@@ -25,6 +25,15 @@ type AmenitiesList = {
   babyChangingStation?: boolean;
 };
 
+type amenityFilters = {
+  paymentRequired: boolean;
+  accessible: boolean;
+  unisex: boolean;
+  singleOccupancy: boolean;
+  menstrualProductsAvailable: boolean;
+  babyChangingStation: boolean;
+};
+
 type AmenityId =
   | 'paymentRequired'
   | 'accessible'
