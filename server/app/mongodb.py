@@ -354,7 +354,9 @@ def edit_restroom(restroomId, name, amenities, address=None, floor=None, directi
     if floor is not None:
         document["floor"] = floor
     if address is not None and document.get("address", None) is None:
-        if valid_address(address, document["latitude"], document["longitude"]):
+        latitude = document["geometry"]["coordinates"][1]
+        longitude = document["geometry"]["coordinates"][0]
+        if valid_address(address, latitude, longitude):
             document["address"] = address
     if directions is not None:
         document["directions"] = directions
