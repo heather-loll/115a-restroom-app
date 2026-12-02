@@ -318,6 +318,7 @@ def create_restroom(
 
         # a new restroom can include its first vote, but the vote remains a
         # separate record so later votes can be included in the average.
+        summary = None
         if cleanliness_rating is not None:
             get_ratings_collection().insert_one(
                 {
@@ -325,6 +326,7 @@ def create_restroom(
                     "cleanliness": cleanliness_rating,
                 }
             )
+            summary = get_cleanliness_summary(document["restroomId"])
     except RestroomAlreadyExistsError:
         raise
     except PyMongoError as error:
@@ -334,7 +336,7 @@ def create_restroom(
             collection.delete_one({"restroomId": document["restroomId"]})
         raise MongoDatabaseError("Could not save the restroom in MongoDB.") from error
 
-    return document_to_restroom(document)
+    return document_to_restroom(document, cleanliness_summary=summary)
 
 
 def edit_restroom(restroomId, name, amenities, address=None, floor=None, directions=None):
