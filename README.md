@@ -1,11 +1,11 @@
-# Restroom Finder+
+# Bestrooms!
 
 ## Project Documents
 
-[Restroom Finder+ Google Drive folder](https://drive.google.com/drive/u/1/folders/1H2LagVsONhPuw8UMwInsZ76GlX-lh1uF)  
+[Bestrooms! Google Drive folder](https://drive.google.com/drive/u/1/folders/1H2LagVsONhPuw8UMwInsZ76GlX-lh1uF)  
 *Access is limited to UC Santa Cruz accounts.*
 
-[Restroom Finder+ Figma designs](https://www.figma.com/design/Qlip0OGx2eUdv8k8W41XXL/Restroom-Finder?node-id=0-1&p=f&t=UlTu3mlv1KqON87L-0)
+[Bestrooms! Figma designs](https://www.figma.com/design/Qlip0OGx2eUdv8k8W41XXL/Restroom-Finder?node-id=0-1&p=f&t=UlTu3mlv1KqON87L-0)
 
 ## Dependencies
 
@@ -75,6 +75,8 @@ The backend uses `mongodb://localhost:27017`, the `ToiletApp` database, and the
 `restrooms` collection by default. Set `MONGODB_URI`, `MONGODB_DATABASE`, or
 `MONGODB_RESTROOMS_COLLECTION` before starting Python to use different values.
 
+If your backend is using mongodb atlas and needs IP addresses to be whitelisted, first make sure you have an atlas administration API key. Then, add `PYTHON_ANYWHERE=<any_val>`, `ATLAS_PID=<your_project_id>`, `ATLAS_PUBKEY=<your_public_key>`, and `ATLAS_PRIVKEY=<your_private_key>` to the environment variables of your flask server.
+
 ### Set Up Local Server
 
 1. Open a terminal at the `115a-restroom-app` repository root
@@ -91,6 +93,8 @@ The backend uses `mongodb://localhost:27017`, the `ToiletApp` database, and the
 The default backend port is `5001`. If it is already in use, stop the server with
 `Control` + `C`, then start it on another port with `PORT=5002 python run.py`.
 Keep that terminal running and use the selected port in the URL below.
+
+If environment variables `RATELIMIT_ENABLED` and `FORCE_REPORTS` are found by the app, ratelimits will be disabled and reports will always be flagged with the most recent sent report respectively.
 
 ### Nearest-restroom Endpoint
 
@@ -153,6 +157,9 @@ optional. The backend creates the `restroomId` and returns the saved restroom wi
 HTTP status `201`. Address information is not stored yet, so clients should omit
 `address` for now.
 
+A string `address` can be supplied as an optional field, and will be accepted
+if it geographically matches the latitude and longitude of a location. If it doesn't match, the input will be ignored.
+
 `floor` and `directions` are also optional. Use `floor` for a short label such as
 `B1`, `1`, or `2`, and use `directions` for a short description of where the
 restroom is inside a building. Floors are limited to 5 characters and directions
@@ -172,7 +179,9 @@ rating. A submission with coordinates already in the database returns HTTP statu
 restroom that already exists in MongoDB. The request body must include `restroomId`,
 `name`, and optionally `amenities`, using the same boolean amenity names as the
 add-restroom endpoint. Optional `floor` and `directions` values can also be sent to
-update location details. Cleanliness is not amended here because it is a separate
+update location details. A string `address` can be supplied, and will be accepted
+if it geographically matches the latitude and longitude and an existing address does not exist.
+Cleanliness is not amended here because it is a separate
 anonymous user vote. The response contains the updated restroom with HTTP status
 `200`. An unknown `restroomId` returns HTTP status `409`.
 
