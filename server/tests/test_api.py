@@ -1111,6 +1111,26 @@ class RestroomApiTests(unittest.TestCase):
         )
         self.assertEqual(response.get_json()["restroom"].get("address", None), "1156 High Street Santa Cruz")
 
+    def bonus_new_restroom_has_cleanliness(self):
+        response = self.client.post(
+            "/api/restrooms",
+            json={
+                "name": "New Campus Restroom",
+                "latitude": 36.9773836,
+                "longitude": -122.0549357,
+                "cleanliness": 2,
+                "address": "1156 High Street Santa Cruz",
+                "floor": "B1",
+                "directions": "Go downstairs from the main entrance.",
+                "amenities": {
+                    "accessible": True,
+                    "singleOccupancy": True,
+                },
+            },
+        )
+
+        self.assertEqual(response.get_json()["restroom"].get("cleanliness", None), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
