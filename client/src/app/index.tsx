@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Toaster } from 'sonner-native';
 
-import { amenityFilters } from '../components/FilterSheet';
 import Map from '../components/Map';
 import { DEFAULT_COORDS } from '../utils/location';
 
