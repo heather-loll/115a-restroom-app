@@ -151,7 +151,7 @@ export default function RestroomInfoSheet({ restroom, setActiveRestroom }: Restr
 
         {localData && (
           <>
-            <Text style={styles.sheetHeader}>{localData.name}</Text>
+            <Text style={styles.sheetHeader}>{localData.name ?? 'Unnamed Restroom'}</Text>
             <Text style={styles.sheetAddress}>{localData.address}</Text>
 
             {localData.reports?.broken && (
@@ -203,11 +203,11 @@ export default function RestroomInfoSheet({ restroom, setActiveRestroom }: Restr
             ) : (
               <CleanlinessRanking
                 state={[cleanScore, setCleanScore]}
-                callback={() => {
+                callback={rating => {
                   if (!localData) return;
                   setCleanlinessEditorOpen(false);
                   const timeout = setTimeout(async () => {
-                    const res = await API_rateRestroom(localData.restroomId, cleanScore);
+                    const res = await API_rateRestroom(localData.restroomId, rating);
                     if (!res) {
                       toast.error('Unable to send restroom rating due to a network error');
                     }

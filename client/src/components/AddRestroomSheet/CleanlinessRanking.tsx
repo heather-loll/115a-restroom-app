@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction } from 'react';
-import { View, StyleSheet, Text, Pressable } from 'react-native';
+import { View, StyleSheet, Text, Pressable, Alert } from 'react-native';
 import { Germ, ThumbsUp, MopSparkles } from 'lucide-react-native';
 import { hapticSelection } from '../../utils/haptics';
 
@@ -14,7 +14,7 @@ const BORDERS = {
 
 interface CleanlinessRankingProps {
   state: [0 | 1 | 2 | 3, Dispatch<SetStateAction<0 | 1 | 2 | 3>>];
-  callback?: () => void;
+  callback?: (a: 0 | 1 | 2 | 3) => void;
 }
 
 export default function CleanlinessRanking({
@@ -44,7 +44,7 @@ export default function CleanlinessRanking({
             onPress={() => {
               setSelected(selected === id ? 0 : id);
               hapticSelection();
-              callback();
+              callback(selected === id ? 0 : id);
             }}
             // android_ripple={{ color: !selected ? '#ffffff50' : '#0099331a', foreground: true }}
             style={[

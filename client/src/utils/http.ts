@@ -28,6 +28,7 @@ export const post = async <T = any>(
   endpoint: string,
   body: any,
 ): Promise<[T | null, Error | null]> => {
+  console.log(`${BASE_URI}${endpoint}`, body);
   try {
     const response = await axios.post(`${BASE_URI}${endpoint}`, body, {
       timeout: HTTP_TIMEOUT_SECONDS * 1000,
