@@ -3,7 +3,7 @@ id: S-3-US-3-T-2.1
 story: US-3.3
 sprint: 4
 assignee: Heather Hernandez
-estimate_hours: 1
+estimate_hours: 2
 ---
 
 # Add report warning banner
